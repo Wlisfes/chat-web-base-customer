@@ -12,7 +12,7 @@ export default defineComponent({
             immediate: true
         })
         const { formRef, state, formState, fetchRefresh } = useColumnService(
-            (base, payload) => Service.httpBaseSmsColumnTemplate({ ...payload, page: base.page, size: base.size }),
+            (base, payload) => Service.httpBaseSmsColumnMineTemplate({ ...payload, page: base.page, size: base.size }),
             { formState: { templateId: undefined, templateName: undefined, type: undefined, audit: undefined } }
         )
 
@@ -37,19 +37,15 @@ export default defineComponent({
                     v-model:database={state.database}
                     v-model:formState={formState.value}
                 >
-                    <common-base-header
-                        class="p-inline-20 p-block-16 justify-between"
-                        title="短信模板"
-                        document="未通过审核的模板不能用于发送短信。"
-                    >
-                        <common-base-button type="primary" tertiary onClick={fetchCreateSmsTemplate}>
+                    <common-base-header class="p-inline-20 p-block-16 justify-between" title="短信模板">
+                        <common-base-button type="primary" icon="nest-plus" onClick={fetchCreateSmsTemplate}>
                             添加模板
                         </common-base-button>
                     </common-base-header>
                     <common-database-search-column prop="templateId" label="模板ID">
                         <form-base-input
                             clearable
-                            placeholder="请输入模板ID"
+                            placeholder="请输入模板名称/ID"
                             v-model:value={formState.value.templateId}
                             on-submit={fetchRefresh}
                         ></form-base-input>

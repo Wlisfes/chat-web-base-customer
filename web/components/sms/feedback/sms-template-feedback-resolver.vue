@@ -1,11 +1,8 @@
 <script lang="tsx">
-import { computed, defineAsyncComponent, defineComponent, PropType } from 'vue'
+import { computed, defineComponent, PropType } from 'vue'
 import { useFormService, useSelectService } from '@/hooks'
 import { fetchNotifyService } from '@/plugins'
 import * as Service from '@/api'
-import { decodeSmsTemplateContent, encodeSmsTemplateContent, SMS_TEMPLATE_VARIABLES } from '@/components/sms/editor/sms-template-variable'
-
-const CommonBaseTinymceEditor = defineAsyncComponent(() => import('@/components/common/base/common-base-tinymce-editor.vue'))
 
 export default defineComponent({
     name: 'SmsTemplateFeedbackResolver',
@@ -19,10 +16,9 @@ export default defineComponent({
         node: { type: Object as PropType<Omix>, default: () => ({}) }
     },
     setup(props, { emit }) {
-        const appOptions = useSelectService(() => Service.httpBaseSmsColumnApp({ page: 1, size: 100 }), {
-            immediate: true
+        const appOptions = useSelectService(() => Service.httpBaseSmsSelectMineApp(), {
+            immediate: false
         })
-        const selectedApp = computed(() => appOptions.dataSource.value.find(item => item.keyId === formState.value.appKeyId))
         const { formState, formRef, state, setState, setForm, fetchReste, fetchValidater } = useFormService({
             callback: fetchSmsTemplateResolver,
             formState: {
@@ -34,7 +30,7 @@ export default defineComponent({
                 content: props.node.content
             },
             rules: {
-                appKeyId: { required: true, type: 'number', message: '请选择短信应用', trigger: ['blur', 'change'] },
+                appKeyId: { required: true, type: 'number', message: '请选择短信应用', trigger: ['blur'] },
                 templateName: { required: true, message: '请输入模板名称', trigger: 'blur' },
                 content: { required: true, message: '请输入模板内容', trigger: 'blur' }
             }
@@ -42,11 +38,24 @@ export default defineComponent({
 
         /**模板详情。新增不请求详情，编辑回填当前行。**/
         async function fetchSmsTemplateResolver() {
+            const taskNames: Array<Promise<Omix>> = [appOptions.fetchRequest()]
             if (['CREATE'].includes(props.command)) {
-                return await setState({ initialize: false })
+                return await Promise.all(taskNames).then(async () => {
+                    return await setState({ initialize: false })
+                })
+            } else {
+                // taskNames.unshift(Service.httpBaseSkylineOrganizationResolver({ keyId: props.node.keyId }))
             }
-            return await setForm(fetchReste(props.node)).then(async () => {
-                return await setState({ initialize: false })
+            return await Promise.all(taskNames).then(async ([{ data }]) => {
+                try {
+                    // return await setForm(fetchReste(data)).then(async () => {
+                    //     return await setState({ initialize: false })
+                    // })
+                } catch (err) {
+                    return await setState({ initialize: false }).then(async () => {
+                        return await fetchNotifyService({ type: 'error', title: err.message })
+                    })
+                }
             })
         }
 
@@ -58,9 +67,9 @@ export default defineComponent({
                 }
                 try {
                     if (['CREATE'].includes(props.command)) {
-                        await Service.httpBaseSmsCreateTemplate({ ...formState.value })
+                        await Service.httpBaseSmsCreateMineTemplate({ ...formState.value })
                     } else if (['UPDATE'].includes(props.command)) {
-                        await Service.httpBaseSmsUpdateTemplate({
+                        await Service.httpBaseSmsUpdateMineTemplate({
                             keyId: props.node.keyId,
                             templateName: formState.value.templateName,
                             content: formState.value.content
@@ -81,7 +90,7 @@ export default defineComponent({
         return () => (
             <common-dialog-provider
                 title={props.title}
-                width={1080}
+                width={750}
                 v-model:visible={state.visible}
                 v-model:loading={state.loading}
                 v-model:initialize={state.initialize}
@@ -90,12 +99,14 @@ export default defineComponent({
                 onClose={() => emit('close', { done: setState })}
             >
                 <form-base-container
-                    require-mark-placement="left"
                     size="medium"
                     ref={formRef}
                     model={formState.value}
                     rules={state.rules}
                     disabled={state.loading}
+                    require-mark-placement="left"
+                    base-columns-template
+                    base-columns-template-props={{ class: 'gap-x-20', type: 'auto-fit', number: 260 }}
                 >
                     <form-base-column label="短信应用" path="appKeyId">
                         <form-base-select
@@ -111,27 +122,18 @@ export default defineComponent({
                     </form-base-column>
                     <form-base-column label="模板名称" path="templateName">
                         <form-base-input
-                            disabled
                             maxlength={64}
                             placeholder="请输入模板名称"
                             v-model:value={formState.value.templateName}
                         ></form-base-input>
                     </form-base-column>
-                    <form-base-column label="模板内容" path="content">
+                    <form-base-column full label="模板内容" path="content">
                         <common-base-tinymce-editor
-                            disabled
-                            height={280}
+                            disabled={state.loading}
                             placeholder="请输入模板内容，点击「插入变量」加入 ${name}"
-                            variables={SMS_TEMPLATE_VARIABLES}
-                            encode={encodeSmsTemplateContent}
-                            decode={decodeSmsTemplateContent}
-                            //disabled={state.loading}
                             v-model:htmlContent={formState.value.content}
                         />
                     </form-base-column>
-                    <n-text depth={3}>
-                        短信类型跟随所选应用{selectedApp.value?.type ? `：${selectedApp.value.type}` : ''}，提交后进入待审核。
-                    </n-text>
                 </form-base-container>
             </common-dialog-provider>
         )

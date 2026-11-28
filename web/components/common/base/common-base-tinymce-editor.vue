@@ -103,15 +103,28 @@ export default defineComponent({
                 skin: false,
                 content_css: false,
                 content_style: [
-                    `html { margin: 0; font-size: 14px; color: var(--text-color, ${vars.value.textColor2}); }`,
-                    `body { margin: 0; padding: 5px 10px 24px 8px !important; caret-color: var(--caret-color, ${vars.value.primaryColor}); }`,
-                    `p { margin: 0; line-height: 22px }`,
-                    '.mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before {',
-                    `  color: ${vars.value.placeholderColor};`,
-                    '  content: attr(data-mce-placeholder);',
-                    '  position: absolute;',
-                    '}',
-                    '.mce-content-body:not([dir=rtl])[data-mce-placeholder]:not(.mce-visualblocks)::before { left: 10px; }'
+                    `html {
+                        margin: 0;
+                        font-size: 14px;
+                        color: var(--text-color, ${vars.value.textColor2});
+                    }`,
+                    `body {
+                        margin: 0;
+                        padding: 5px 10px 24px 8px !important;
+                        caret-color: var(--caret-color, ${vars.value.primaryColor});
+                    }`,
+                    `p {
+                        margin: 0;
+                        line-height: 22px
+                    }`,
+                    `.mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before {
+                        color: ${vars.value.placeholderColor};
+                        content: attr(data-mce-placeholder);
+                        position: absolute;
+                    }`,
+                    `.mce-content-body:not([dir=rtl])[data-mce-placeholder]:not(.mce-visualblocks)::before {
+                        left: 10px;
+                    }`
                 ].join('\n'),
                 placeholder: props.placeholder,
                 editable_root: !disabled.value, //是否禁用

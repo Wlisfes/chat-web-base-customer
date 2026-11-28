@@ -9,7 +9,7 @@ export function httpBaseSmsAppEnums() {
 }
 
 /**当前登录客户的短信应用分页列表。客户身份由 token 解析，不传 userKeyId。**/
-export function httpBaseSmsColumnApp(data: Omix) {
+export function httpBaseSmsColumnMineApp(data: Omix) {
     return request({
         url: '/api/sms/app/mine/column',
         method: 'POST',
@@ -17,8 +17,17 @@ export function httpBaseSmsColumnApp(data: Omix) {
     })
 }
 
+/**当前登录客户的短信应用下拉。客户身份由 token 解析，不传 userKeyId。**/
+export function httpBaseSmsSelectMineApp(data: Omix = {}) {
+    return request({
+        url: '/api/sms/app/mine/select',
+        method: 'POST',
+        data
+    })
+}
+
 /**当前登录客户新增短信应用。客户身份由 token 解析，不传 userKeyId。**/
-export function httpBaseSmsCreateApp(data: Omix) {
+export function httpBaseSmsCreateMineApp(data: Omix) {
     return request({
         url: '/api/sms/app/mine/create',
         method: 'POST',
@@ -27,7 +36,7 @@ export function httpBaseSmsCreateApp(data: Omix) {
 }
 
 /**当前登录客户更新自己的短信应用状态**/
-export function httpBaseSmsUpdateApp(data: Omix) {
+export function httpBaseSmsUpdateMineApp(data: Omix) {
     return request({
         url: '/api/sms/app/mine/update',
         method: 'POST',
@@ -44,7 +53,7 @@ export function httpBaseSmsTemplateEnums() {
 }
 
 /**当前登录客户的短信模板分页列表。客户身份由 token 解析，不传 userKeyId。**/
-export function httpBaseSmsColumnTemplate(data: Omix) {
+export function httpBaseSmsColumnMineTemplate(data: Omix) {
     return request({
         url: '/api/sms/template/mine/column',
         method: 'POST',
@@ -53,7 +62,7 @@ export function httpBaseSmsColumnTemplate(data: Omix) {
 }
 
 /**当前登录客户新增短信模板。类型跟随所选应用，新建后进入待审核。**/
-export function httpBaseSmsCreateTemplate(data: Omix) {
+export function httpBaseSmsCreateMineTemplate(data: Omix) {
     return request({
         url: '/api/sms/template/mine/create',
         method: 'POST',
@@ -62,7 +71,7 @@ export function httpBaseSmsCreateTemplate(data: Omix) {
 }
 
 /**当前登录客户更新自己的短信模板。已通过审核的模板不能修改。**/
-export function httpBaseSmsUpdateTemplate(data: Omix) {
+export function httpBaseSmsUpdateMineTemplate(data: Omix) {
     return request({
         url: '/api/sms/template/mine/update',
         method: 'POST',
@@ -71,7 +80,7 @@ export function httpBaseSmsUpdateTemplate(data: Omix) {
 }
 
 /**当前登录客户查询已通过审核的短信模板，供发送页选择。**/
-export function httpBaseSmsSelectTemplate(data: Omix) {
+export function httpBaseSmsSelectMineTemplate(data: Omix) {
     return request({
         url: '/api/sms/template/mine/select',
         method: 'POST',
@@ -80,7 +89,7 @@ export function httpBaseSmsSelectTemplate(data: Omix) {
 }
 
 /**当前登录客户删除自己的短信模板。已通过审核的模板不能删除。**/
-export function httpBaseSmsDeleteTemplate(data: Omix) {
+export function httpBaseSmsDeleteMineTemplate(data: Omix) {
     return request({
         url: '/api/sms/template/mine/delete',
         method: 'POST',

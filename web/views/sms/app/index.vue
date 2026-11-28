@@ -14,7 +14,7 @@ export default defineComponent({
             immediate: true
         })
         const { formRef, state, formState, fetchRefresh } = useColumnService(
-            (base, payload) => Service.httpBaseSmsColumnApp({ ...payload, page: base.page, size: base.size }),
+            (base, payload) => Service.httpBaseSmsColumnMineApp({ ...payload, page: base.page, size: base.size }),
             { formState: { vague: undefined } }
         )
 
