@@ -21,10 +21,17 @@ export type PropsState<T> = Omix<T> & {
 }
 
 /**动态组件需要自己的主题上下文，customer 没有全局 layout-common-provider。*/
-function ComponentProvider(props: { children?: unknown }, { slots }: { slots: { default?: () => unknown } }) {
+function LayoutComponentProvider(props: { children?: unknown }, { slots }: { slots: { default?: () => unknown } }) {
     const { themeStyle, themeOverrides } = useProvider()
     return (
-        <n-config-provider abstract inline-theme-disabled locale={zhCN} date-locale={dateZhCN} theme={themeStyle.value} theme-overrides={themeOverrides.value}>
+        <n-config-provider
+            abstract
+            inline-theme-disabled
+            locale={zhCN}
+            date-locale={dateZhCN}
+            theme={themeStyle.value}
+            theme-overrides={themeOverrides.value}
+        >
             <n-dialog-provider>
                 <n-notification-provider max={5}>
                     <n-message-provider>{slots.default?.()}</n-message-provider>
@@ -41,7 +48,7 @@ export async function createComponent<T extends Omix>(
     opts: OptsComponent = {}
 ): Promise<RestComponent> {
     const element = document.createElement('div')
-    const app = createApp(<ComponentProvider>{createVNode(Component, { ...props, onSubmit, onClose })}</ComponentProvider>)
+    const app = createApp(<LayoutComponentProvider>{createVNode(Component, { ...props, onSubmit, onClose })}</LayoutComponentProvider>)
 
     /**组件挂载**/
     async function mounte(): Promise<Omix> {
