@@ -220,7 +220,7 @@ export default defineComponent({
     gap: 10px;
     display: grid;
     grid-auto-flow: row dense;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--n-form-minmax)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--n-form-minmax, 200)), 1fr));
     &.formstate-collapse :deep(.common-database-search-column.grid-col-span-2) {
         grid-column: span 1 / span 1 !important;
     }
