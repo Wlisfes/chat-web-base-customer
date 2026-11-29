@@ -1,7 +1,6 @@
 <script lang="tsx">
-import { defineComponent, h } from 'vue'
+import { defineComponent } from 'vue'
 import { useChunkService, useColumnService } from '@/hooks'
-import { Chat, Settings } from '@vicons/carbon'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
 
@@ -11,7 +10,7 @@ export default defineComponent({
         const { chunkOptions } = useChunkService(() => Service.httpBaseSmsTemplateEnums(), {
             immediate: true
         })
-        const { formRef, state, formState, fetchRefresh } = useColumnService(
+        const { formRef, state, formState, instOptions, fetchRefresh } = useColumnService(
             (base, payload) => Service.httpBaseSmsColumnMineTemplate({ ...payload, page: base.page, size: base.size }),
             {
                 formState: {
@@ -48,47 +47,49 @@ export default defineComponent({
 
         return () => (
             <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
-                <common-base-element is-white class="flex items-center justify-between p-inline-20 p-block-16">
-                    <common-base-header title="短信模板">
+                <common-database-search
+                    function={['search', 'restore', 'collapse', 'deploy', 'abstract']}
+                    formClass="p-bs-10 p-inline-20"
+                    class="p-be-16"
+                    ref={formRef}
+                    v-model:loading={state.loading}
+                    v-model:when={state.when}
+                    v-model:database={state.database}
+                    v-model:formState={formState.value}
+                    on-update:database={instOptions.fetchUpdateDatabase}
+                    on-restore={instOptions.fetchRestore}
+                    on-submit={instOptions.fetchRequest}
+                >
+                    <common-database-search-function abstract>
                         <common-base-button type="primary" icon="nest-plus" onClick={fetchCreateSmsTemplate}>
                             添加模板
                         </common-base-button>
-                    </common-base-header>
-                    <common-database-search
-                        class="p-inline-20 gap-y-5 flex-1"
-                        ref={formRef}
-                        label-width={85}
-                        v-model:loading={state.loading}
-                        v-model:when={state.when}
-                        v-model:database={state.database}
-                        v-model:formState={formState.value}
-                    >
-                        <common-database-search-column prop="vague" label="模板ID">
-                            <form-base-input
-                                clearable
-                                placeholder="请输入模板名称/模板ID"
-                                v-model:value={formState.value.vague}
-                                on-submit={fetchRefresh}
-                            ></form-base-input>
-                        </common-database-search-column>
-                        <common-database-search-column prop="type" label="短信类型">
-                            <form-base-select
-                                clearable
-                                placeholder="全部类型"
-                                options={chunkOptions.value.typeOptions}
-                                v-model:value={formState.value.type}
-                            ></form-base-select>
-                        </common-database-search-column>
-                        <common-database-search-column prop="audit" label="审核状态">
-                            <form-base-select
-                                clearable
-                                placeholder="全部状态"
-                                options={chunkOptions.value.auditOptions}
-                                v-model:value={formState.value.audit}
-                            ></form-base-select>
-                        </common-database-search-column>
-                    </common-database-search>
-                </common-base-element>
+                    </common-database-search-function>
+                    <common-database-search-column prop="vague" label="模板ID">
+                        <form-base-input
+                            clearable
+                            placeholder="请输入模板名称/模板ID"
+                            v-model:value={formState.value.vague}
+                            on-submit={fetchRefresh}
+                        ></form-base-input>
+                    </common-database-search-column>
+                    <common-database-search-column prop="type" label="模板类型">
+                        <form-base-select
+                            clearable
+                            placeholder="请选择模板类型"
+                            options={chunkOptions.value.typeOptions}
+                            v-model:value={formState.value.type}
+                        ></form-base-select>
+                    </common-database-search-column>
+                    <common-database-search-column prop="audit" label="审核状态">
+                        <form-base-select
+                            clearable
+                            placeholder="请选择审核状态"
+                            options={chunkOptions.value.auditOptions}
+                            v-model:value={formState.value.audit}
+                        ></form-base-select>
+                    </common-database-search-column>
+                </common-database-search>
                 <common-base-scrollbar>
                     <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={360}>
                         {state.dataSource.map((item: Omix) => (
