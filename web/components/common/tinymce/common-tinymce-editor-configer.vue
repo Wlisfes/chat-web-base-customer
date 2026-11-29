@@ -54,9 +54,11 @@ export default defineComponent({
                     ))}
                 </div>
                 <div class="flex items-center gap-x-6 text-12 line-height-20">
-                    <div class="flex items-center">
-                        <n-text depth={1}>{faseNode.value.used}</n-text>
-                        <n-text depth={3}>{`/${faseNode.value.size}`}</n-text>
+                    <div class="flex items-center overflow-hidden">
+                        <n-text strong depth={1} type="primary">
+                            {faseNode.value.used}
+                        </n-text>
+                        <n-text strong depth={3}>{`/${faseNode.value.size}`}</n-text>
                     </div>
                     <common-base-button class="h-20! p-is-6 p-ie-4" size="tiny" type="primary" strong secondary>
                         <span style={{ letterSpacing: '2px' }}>{`${faseNode.value.count}条`}</span>
