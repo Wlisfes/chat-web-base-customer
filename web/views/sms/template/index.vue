@@ -48,48 +48,6 @@ export default defineComponent({
 
         return () => (
             <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
-                <common-base-element
-                    is-white
-                    class="common-database-search flex flex-col overflow-hidden"
-                    style={{ '--n-form-minmax': `200px` }}
-                >
-                    <form-base-container
-                        ref={formRef}
-                        label-placement="left"
-                        model={formState.value}
-                        style={{
-                            gap: '10px',
-                            display: 'grid',
-                            'grid-auto-flow': 'row dense',
-                            'grid-template-columns': 'repeat(auto-fill, minmax(min(100%, var(--n-form-minmax, 200px)), 1fr))'
-                        }}
-                    >
-                        <common-database-search-column prop="vague" label="模板">
-                            <form-base-input
-                                clearable
-                                placeholder="请输入模板名称/ID"
-                                v-model:value={formState.value.vague}
-                                on-submit={fetchRefresh}
-                            ></form-base-input>
-                        </common-database-search-column>
-                        <common-database-search-column prop="type" label="短信类型">
-                            <form-base-select
-                                clearable
-                                placeholder="全部类型"
-                                options={chunkOptions.value.typeOptions}
-                                v-model:value={formState.value.type}
-                            ></form-base-select>
-                        </common-database-search-column>
-                        <common-database-search-column prop="audit" label="审核状态">
-                            <form-base-select
-                                clearable
-                                placeholder="全部状态"
-                                options={chunkOptions.value.auditOptions}
-                                v-model:value={formState.value.audit}
-                            ></form-base-select>
-                        </common-database-search-column>
-                    </form-base-container>
-                </common-base-element>
                 <common-database-search
                     is-white
                     form-class="p-inline-20"
