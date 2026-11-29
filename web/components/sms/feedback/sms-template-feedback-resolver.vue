@@ -27,7 +27,9 @@ export default defineComponent({
                 /**模板名称**/
                 templateName: props.node.templateName ?? 'dasdasda',
                 /**模板内容**/
-                content: props.node.content
+                content: props.node.content,
+                /**模板原始内容**/
+                htmlContent: props.node.htmlContent
             },
             rules: {
                 appKeyId: { required: true, type: 'number', message: '请选择短信应用', trigger: ['blur'] },
@@ -128,11 +130,12 @@ export default defineComponent({
                         ></form-base-input>
                     </form-base-column>
                     <form-base-column full label="模板内容" path="content">
-                        <common-base-tinymce-editor
+                        <common-tinymce-editor
                             disabled={state.loading}
-                            placeholder="请输入模板内容，点击「插入变量」加入 ${name}"
-                            v-model:htmlContent={formState.value.content}
-                        />
+                            placeholder="请输入模板内容"
+                            v-model:textContent={formState.value.content}
+                            v-model:htmlContent={formState.value.htmlContent}
+                        ></common-tinymce-editor>
                     </form-base-column>
                 </form-base-container>
             </common-dialog-provider>

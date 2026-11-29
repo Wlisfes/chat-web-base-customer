@@ -1,8 +1,9 @@
 <script lang="tsx">
 import { computed, defineComponent, inject, onMounted, ref, watch, PropType } from 'vue'
-import { useState } from '@/hooks/modules/hook-state'
-import { useThemeVars } from 'naive-ui'
+import { changeColor, composite } from 'seemly'
 import { useVModels } from '@vueuse/core'
+import { useThemeVars } from 'naive-ui'
+import { useState } from '@/hooks'
 import { isEmpty } from '@/utils'
 import tinymce, { Editor } from 'tinymce/tinymce'
 import 'tinymce/themes/silver'
@@ -12,7 +13,7 @@ import 'tinymce/plugins/autoresize'
 import 'tinymce/skins/ui/oxide/skin.min.css'
 
 export default defineComponent({
-    name: 'CommonBaseTinymceEditor',
+    name: 'CommonTinymceEditor',
     emits: ['focus', 'blur', 'change', 'ready', 'update:htmlContent', 'update:textContent'],
     props: {
         /**编辑内容**/
@@ -20,9 +21,9 @@ export default defineComponent({
         /**禁用编辑**/
         disabled: { type: Boolean, default: false },
         /**编辑器最小高度**/
-        height: { type: Number, default: 280 },
+        minHeight: { type: Number, default: 80 },
         /**占位提示**/
-        placeholder: { type: String, default: '请输入内容' },
+        placeholder: { type: String, default: '请输入模板内容' },
         /**编辑器默认内容**/
         htmlContent: { type: String, default: '' },
         /**编辑器纯文本内容**/
@@ -44,13 +45,28 @@ export default defineComponent({
             content: '',
             text: ''
         })
-
+        /**状态主题样式**/
         const statusColor = computed(() => {
             const status = formItem?.mergedValidationStatus?.value
             if (status === 'error') return vars.value.errorColor
             if (status === 'warning') return vars.value.warningColor
             return vars.value.primaryColorHover
         })
+        /**变量节点配色：对齐 n-button type="primary" secondary，主题色叠 16% 透明度。**/
+        const tokenStyle = computed(() => {
+            const color = vars.value.primaryColor
+            return {
+                color,
+                backgroundColor: composite(vars.value.bodyColor, changeColor(color, { alpha: 0.16 }))
+            }
+        })
+        /**容器节点样式**/
+        const className = computed(() => ({
+            'common-base-tinymce__wrapper relative': true,
+            'is-focus': state.focus && !disabled.value,
+            'is-disabled': disabled.value,
+            'is-status': ['error', 'warning'].includes(formItem?.mergedValidationStatus?.value)
+        }))
 
         onMounted(async () => {
             return await fetchCreateTinymce().then(async ([vm]) => {
@@ -67,6 +83,12 @@ export default defineComponent({
             })
         })
 
+        /**插入内容、节点**/
+        async function fetchInsertContent(element: string) {
+            if (!editor.value) return false
+            return await editor.value.insertContent(element)
+        }
+
         /**获取Content**/
         async function fetchReadContent(vm: Editor) {
             const html = vm.getContent()
@@ -81,9 +103,8 @@ export default defineComponent({
         /**设置Content**/
         watch(() => htmlContent.value, fetchWriteContent)
         async function fetchWriteContent(element: string) {
-            if (!editor.value) {
-                return false
-            } else if (!element) {
+            if (!editor.value) return false
+            if (!element) {
                 return editor.value.setContent('')
             } else if (element !== state.content) {
                 return editor.value.setContent(element)
@@ -106,11 +127,14 @@ export default defineComponent({
                     `html {
                         margin: 0;
                         font-size: 14px;
+                        min-height: ${props.minHeight}px;
                         color: var(--text-color, ${vars.value.textColor2});
                     }`,
                     `body {
-                        margin: 0;
-                        padding: 5px 10px 24px 8px !important;
+                        //margin: 0;
+                        // padding: 5px 10px 32px 8px !important;
+                        box-sizing: border-box;
+                        min-height: ${props.minHeight}px;
                         caret-color: var(--caret-color, ${vars.value.primaryColor});
                     }`,
                     `p {
@@ -124,12 +148,25 @@ export default defineComponent({
                     }`,
                     `.mce-content-body:not([dir=rtl])[data-mce-placeholder]:not(.mce-visualblocks)::before {
                         left: 10px;
+                    }`,
+                    `.non-editable {
+                        font-size: 12px;
+                        font-weight: 600;
+                        line-height: 20px;
+                        display: inline-block;
+                        margin: 0 2px;
+                        color: ${tokenStyle.value.color};
+                        background-color: ${tokenStyle.value.backgroundColor};
+                        border-radius: 3px;
+                        padding: 0 4px;
+                        outline: none;
+                        pointer-events: none;
+                        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
                     }`
                 ].join('\n'),
                 placeholder: props.placeholder,
                 editable_root: !disabled.value, //是否禁用
-                height: props.height,
-                min_height: 40, //最小高度
+                min_height: props.minHeight, //最小高度
                 menubar: false, // 顶部菜单栏
                 toolbar: false, // 自定义工具栏
                 statusbar: false, // 隐藏底部状态栏
@@ -146,7 +183,7 @@ export default defineComponent({
                 setup: (vm: Editor) => {
                     vm.on('init', async () => {
                         editor.value = vm
-                        vm.dom.setStyle(vm.getDoc().documentElement, 'height', `${props.height}px`)
+                        // vm.dom.setStyle(vm.getDoc().documentElement, 'min-height', `${props.minHeight}px`)
                         return fetchEditorState()
                     })
                     vm.on('focus', async event => {
@@ -202,22 +239,20 @@ export default defineComponent({
         }
 
         return () => (
-            <common-base-element
-                style={{ '--status-color': statusColor.value }}
-                class={{
-                    'common-base-tinymce-editor': true,
-                    'is-focus': state.focus && !disabled.value,
-                    'is-disabled': disabled.value,
-                    'is-status': ['error', 'warning'].includes(formItem?.mergedValidationStatus?.value)
-                }}
-            >
-                <div class="common-base-tinymce__wrapper relative">
+            <common-base-element class="common-base-tinymce-editor w-full max-w-full">
+                <div class={className.value} style={{ '--status-color': statusColor.value }}>
                     <textarea ref={textarea}></textarea>
                     {isEmpty(htmlContent.value) && isEmpty(textContent.value) && props.disabled && (
                         <n-p class="absolute top--8 left-10  select-none line-height-22 text-[var(--placeholder-color)]">
                             {props.placeholder}
                         </n-p>
                     )}
+                    <common-tinymce-editor-configer
+                        class="p-block-5 overflow-hidden"
+                        on-insert={fetchInsertContent}
+                        html-content={htmlContent.value}
+                        text-content={textContent.value}
+                    ></common-tinymce-editor-configer>
                 </div>
             </common-base-element>
         )
@@ -226,36 +261,32 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.common-base-tinymce-editor {
-    display: block;
-    width: 100%;
-    max-width: 100%;
+.common-base-tinymce__wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    transition:
+        color 0.3s var(--n-bezier),
+        border-color 0.3s var(--n-bezier),
+        background-color 0.3s var(--n-bezier),
+        box-shadow 0.3s var(--n-bezier);
     :deep(.tox-tinymce) {
-        border: 1px solid var(--border-color);
+        border: none;
+        box-shadow: none;
         border-radius: var(--border-radius);
-        transition:
-            color 0.3s var(--n-bezier),
-            border-color 0.3s var(--n-bezier),
-            background-color 0.3s var(--n-bezier),
-            box-shadow 0.3s var(--n-bezier);
     }
     :deep(.tox-edit-area__iframe) {
         background-color: var(--input-color);
     }
     &.is-disabled {
         cursor: not-allowed;
-        :deep(.tox-tinymce) {
-            border-color: var(--border-color);
-            box-shadow: none;
-        }
         :deep(.tox-edit-area__iframe) {
             background-color: var(--input-color-disabled);
         }
     }
-    &.is-status :deep(.tox-tinymce) {
+    &.is-status {
         border-color: var(--status-color);
     }
-    &.is-focus :deep(.tox-tinymce) {
+    &.is-focus {
         border-color: var(--status-color, var(--primary-color-hover));
         box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-color, var(--primary-color-hover)) 20%, transparent);
     }
