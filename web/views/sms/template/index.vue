@@ -1,0 +1,147 @@
+<script lang="tsx">
+import { defineComponent, h, onMounted } from 'vue'
+import { Chat, Settings } from '@vicons/carbon'
+import { useSmsTemplateStore, useStore } from '@/store'
+import * as feedback from '@/components/sms/hooks'
+
+export default defineComponent({
+    name: 'WebSmsTemplate',
+    async httpServer({ pinia }) {
+        return await useSmsTemplateStore(pinia).fetchInitialize()
+    },
+    setup() {
+        /**解构 store：ref/computed 拿到 ref（formState/chunkOptions 要 .value），reactive 的 state 直接访问**/
+        const { formRef, state, formState, chunkOptions, fetchRefresh, fetchInitialize } = useStore(useSmsTemplateStore)
+
+        /**首屏由 httpServer 拉数据；客户端跳转进来或服务端没拿到数据时补一次，避免页面空白**/
+        onMounted(() => {
+            if (!state.dataSource.length || !Object.keys(chunkOptions.value).length) return fetchInitialize()
+        })
+
+        /**新增短信模板**/
+        async function fetchCreateSmsTemplate() {
+            return feedback.fetchSmsTemplateResolver({
+                command: 'CREATE',
+                title: '添加模板',
+                onSubmit: () => fetchRefresh()
+            })
+        }
+
+        /**编辑短信模板**/
+        async function fetchUpdateSmsTemplate(node: Omix) {
+            return feedback.fetchSmsTemplateResolver({
+                command: 'UPDATE',
+                title: '编辑模板',
+                node,
+                onSubmit: () => fetchRefresh()
+            })
+        }
+
+        return () => (
+            <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
+                <common-database-search
+                    is-white
+                    form-class="p-inline-20"
+                    ref={formRef}
+                    label-width={85}
+                    v-model:loading={state.loading}
+                    v-model:when={state.when}
+                    v-model:database={state.database}
+                    v-model:formState={formState.value}
+                >
+                    <common-base-header class="p-inline-20 p-block-16 justify-between" title="短信模板">
+                        <common-base-button type="primary" icon="nest-plus" onClick={fetchCreateSmsTemplate}>
+                            添加模板
+                        </common-base-button>
+                    </common-base-header>
+                    <common-database-search-column prop="templateId" label="模板ID">
+                        <form-base-input
+                            clearable
+                            placeholder="请输入模板名称/ID"
+                            v-model:value={formState.value.templateId}
+                            on-submit={fetchRefresh}
+                        ></form-base-input>
+                    </common-database-search-column>
+                    <common-database-search-column prop="templateName" label="模板名称">
+                        <form-base-input
+                            clearable
+                            placeholder="请输入模板名称"
+                            v-model:value={formState.value.templateName}
+                            on-submit={fetchRefresh}
+                        ></form-base-input>
+                    </common-database-search-column>
+                    <common-database-search-column prop="type" label="短信类型">
+                        <form-base-select
+                            clearable
+                            placeholder="全部类型"
+                            options={chunkOptions.value.typeOptions}
+                            v-model:value={formState.value.type}
+                        ></form-base-select>
+                    </common-database-search-column>
+                    <common-database-search-column prop="audit" label="审核状态">
+                        <form-base-select
+                            clearable
+                            placeholder="全部状态"
+                            options={chunkOptions.value.auditOptions}
+                            v-model:value={formState.value.audit}
+                        ></form-base-select>
+                    </common-database-search-column>
+                </common-database-search>
+                <common-base-scrollbar>
+                    <common-base-columns-template class="gap-20 p-inline-20 p-block-20" type="auto-fill" number={360}>
+                        {(state.dataSource ?? []).map((item: Omix) => (
+                            <common-base-element key={item.keyId} is-white is-border is-hover>
+                                <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
+                                    <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>
+                                        <n-icon size={28} color="var(--n-icon-color)">
+                                            {h(Chat)}
+                                        </n-icon>
+                                    </common-base-alert-wrapper>
+                                    <div class="flex flex-col flex-1 gap-y-2 overflow-hidden">
+                                        <n-ellipsis tooltip={false}>
+                                            <n-text class="text-16 line-height-24" depth={1}>
+                                                {item.templateName ?? '-'}
+                                            </n-text>
+                                        </n-ellipsis>
+                                        <n-text class="line-height-22" depth={3}>
+                                            {item.templateId ?? '-'}
+                                        </n-text>
+                                    </div>
+                                    <div class="m-be-auto flex items-center gap-x-12">
+                                        <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 relative overflow-hidden">
+                                    <common-base-columns-wrapper label-class="w-4.6em m-ie-10" label="短信类型">
+                                        <common-base-chunk value={item.type} items={chunkOptions.value.typeOptions}></common-base-chunk>
+                                    </common-base-columns-wrapper>
+                                    <common-base-columns-wrapper label-class="w-4.6em m-ie-10" label="模板内容">
+                                        <n-ellipsis line-clamp={2} tooltip={false}>
+                                            {item.content ?? '-'}
+                                        </n-ellipsis>
+                                    </common-base-columns-wrapper>
+                                    <common-base-columns-wrapper label-class="w-4.6em m-ie-10" label="创建时间">
+                                        {item.createTime ?? '-'}
+                                    </common-base-columns-wrapper>
+                                </div>
+                                <div
+                                    class="flex p-14 gap-x-14 items-center justify-end"
+                                    style={{ transition: 'border-color 0.3s var(--n-bezier)', borderTop: '1px solid var(--divider-color)' }}
+                                >
+                                    <common-base-button
+                                        class="p-inline-6"
+                                        secondary
+                                        icon-size={20}
+                                        icon={Settings}
+                                        onClick={() => fetchUpdateSmsTemplate(item)}
+                                    ></common-base-button>
+                                </div>
+                            </common-base-element>
+                        ))}
+                    </common-base-columns-template>
+                </common-base-scrollbar>
+            </common-base-element>
+        )
+    }
+})
+</script>

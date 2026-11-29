@@ -1,5 +1,4 @@
-import { ref, Ref, toRefs, onMounted, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, Ref, toRefs, onMounted, computed, getCurrentInstance } from 'vue'
 import { FormInst, DataTableColumn } from 'naive-ui'
 import { Observer, fetchExclude, fetchHandler, isNotEmpty } from '@/utils'
 import { ResultResolver, ResultColumn } from '@/interface/instance.resolver'
@@ -63,8 +62,6 @@ export function useColumnService<T extends Omix, U extends Omix, R extends Omix>
     request: BaseServiceOptions<T, U, R>['request'],
     options: BaseServiceConfig<T, U, R> & { formState: U }
 ) {
-    const route = useRoute()
-    const router = useRouter()
     const faseState = ref<Omix>({})
     const formRef = ref<FormInst>() as Ref<FormInst & Omix<{ $el: HTMLFormElement }>>
     const formState = ref<typeof options.formState>(cloneDeep(options.formState))
@@ -86,8 +83,10 @@ export function useColumnService<T extends Omix, U extends Omix, R extends Omix>
         ...(options.options ?? {})
     } as BaseServiceState<T> & Omix<R>)
 
-    /**初始化**/
-    onMounted(fetchInitialize)
+    /**挂载即初始化。immediate 为 false 时由调用方自己控制时机（如 store 走 httpServer），不注册。**/
+    if (getCurrentInstance() && (options.immediate ?? true)) {
+        onMounted(fetchInitialize)
+    }
     async function fetchInitialize() {
         return await setState({ visible: true } as never).then(async () => {
             const tasks: Array<any> = []
@@ -216,8 +215,6 @@ export function useColumnService<T extends Omix, U extends Omix, R extends Omix>
     }
 
     return {
-        route,
-        router,
         state,
         formRef,
         formState,

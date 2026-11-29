@@ -1,9 +1,16 @@
 import DayJS from 'dayjs'
-import { isArray, isNotEmpty, isString } from './is'
+import { cloneDeep } from 'lodash-es'
+import { isEmpty, isNotEmpty, isEmail, isArray, isString, isObject } from 'class-validator'
+import { v4 } from 'uuid'
 import utc from 'dayjs/plugin/utc'
 import timezone from 'dayjs/plugin/timezone'
 DayJS.extend(timezone)
 DayJS.extend(utc)
+export { v4, cloneDeep, isEmpty, isNotEmpty, isEmail, isArray, isString, isObject }
+
+export function isPromise(value: unknown): value is Promise<unknown> {
+    return !!value && typeof (value as Promise<unknown>).then === 'function'
+}
 
 /**dayjs实例**/
 export const moment = DayJS

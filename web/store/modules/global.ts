@@ -1,6 +1,8 @@
 import { computed, ref, toRefs } from 'vue'
 import { defineStore } from 'pinia'
-import { useState, useCoutext, type AccountProfile, type SessionToken } from '@/hooks'
+import { useState } from '@/hooks/modules/hook-state'
+import { useCoutext } from '@/hooks/modules/hook-context'
+import type { AccountProfile, SessionToken } from '@/utils'
 import { fetchComposeSession, fetchDestroySession, getAccessToken, isNotEmpty } from '@/utils'
 import * as Service from '@/api'
 

@@ -8,6 +8,6 @@ export {}
 
 declare module 'vue' {
     interface ComponentCustomOptions {
-        httpServer?(config: import('@/interface').HttpServerConfig): void | Promise<void>
+        httpServer?(config: import('@/interface').HttpServerConfig): void | Promise<void> | Promise<any>
     }
 }

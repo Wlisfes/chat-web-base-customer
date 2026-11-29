@@ -2,7 +2,8 @@ import { toRefs, computed } from 'vue'
 import { darkTheme, lightTheme } from 'naive-ui'
 import { defineStore } from 'pinia'
 import { themeOverrides } from '@/utils'
-import { useState, useCoutext, AUTH } from '@/hooks'
+import { useState } from '@/hooks/modules/hook-state'
+import { useCoutext, AUTH } from '@/hooks/modules/hook-context'
 
 export const useMouse = defineStore('APP_NEST_MOUSE_STORE', () => {
     const { cookies } = useCoutext()
