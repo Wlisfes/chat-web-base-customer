@@ -32,16 +32,26 @@ export default defineComponent({
         const indeterminate = computed(() => {
             return state.columns.every(item => item.check) ? false : state.columns.some(item => item.check)
         })
+        /**从列配置或未挂载的插槽 vnode 提取字段；插槽 vnode 的 component 在父渲染阶段仍是 null**/
+        function fetchColumnMeta(item: Omix) {
+            const nodeProps = item?.props ?? {}
+            const disabled = Boolean(item?.disabled ?? nodeProps.disabled)
+            const prop = item?.prop ?? nodeProps.prop
+            return {
+                uid: item?.uid ?? item?.component?.uid ?? prop ?? item?.key,
+                prop,
+                label: item?.label ?? nodeProps.label,
+                disabled,
+                check: disabled ? true : (item?.check ?? nodeProps.check ?? true)
+            }
+        }
         /**初始化**/
         onBeforeMount(fetchInitialize)
         async function fetchInitialize() {
-            const allColumns = (props.columns ?? []).map(item => ({
-                uid: item.uid ?? item.component.uid,
-                prop: item.prop ?? item.props.prop,
-                label: item.label ?? item.props.label,
-                disabled: item.disabled ?? item.props.disabled ?? false,
-                check: (item.disabled ?? item.props.disabled) ? true : (item.check ?? item.props.check ?? true)
-            }))
+            const allColumns = (props.columns ?? [])
+                .filter(Boolean)
+                .map(fetchColumnMeta)
+                .filter(item => item.prop)
             let columns: Array<Omix> = []
             if (database.value.length > 0) {
                 /**保留已有排序顺序并合并新字段**/
@@ -113,69 +123,62 @@ export default defineComponent({
             return (
                 <common-base-popover
                     placement="bottom-end"
-                    style={{ padding: '0px' }}
+                    style={{ padding: '0px', '--v-offset-left': '28px' }}
                     v-model:visible={state.visible}
                     on-clickoutside={fetchClickoutside}
                 >
-                    {{
-                        trigger: () => (
-                            <common-base-button class="min-w-80" icon={Settings} disabled={props.initialize} onClick={fetchState}>
-                                设置
+                    <common-base-trigger-popover>
+                        <common-base-button class="min-w-80" icon={Settings} disabled={props.initialize} onClick={fetchState}>
+                            设置
+                        </common-base-button>
+                    </common-base-trigger-popover>
+                    <common-base-content-popover class="common-database-search-settings flex flex-col overflow-hidden">
+                        <div class="flex items-center justify-between p-inline-14 p-block-10">
+                            <n-checkbox
+                                focusable={false}
+                                indeterminate={indeterminate.value}
+                                v-model:checked={state.checked}
+                                on-update:checked={fetchUpdate}
+                            >
+                                全选
+                            </n-checkbox>
+                            <common-base-button text onClick={fetchReset}>
+                                重置
                             </common-base-button>
-                        ),
-                        default: () => (
-                            <n-element class="common-database-search-settings flex flex-col overflow-hidden">
-                                <div class="flex items-center justify-between p-inline-14 p-block-10">
-                                    <n-checkbox
-                                        focusable={false}
-                                        indeterminate={indeterminate.value}
-                                        v-model:checked={state.checked}
-                                        on-update:checked={fetchUpdate}
-                                    >
-                                        全选
-                                    </n-checkbox>
-                                    <common-base-button text onClick={fetchReset}>
-                                        重置
-                                    </common-base-button>
-                                </div>
-                                <n-scrollbar class="max-h-450 overflow-hidden select-none">
-                                    <common-base-draggable
-                                        class="w-220 flex flex-col p-be-6 overflow-hidden"
-                                        handle=".cursor-move"
-                                        animation={200}
-                                        v-model={state.columns}
-                                        onUpdate={fetchDragUpdate}
-                                    >
-                                        {state.columns.map(item => (
-                                            <n-element
-                                                key={item.uid}
-                                                class="chunk-column flex items-center overflow-hidden p-ie-14 cursor-pointer"
+                        </div>
+                        <n-scrollbar class="max-h-450 overflow-hidden select-none">
+                            <common-base-draggable
+                                class="w-220 flex flex-col p-be-6 overflow-hidden"
+                                handle=".cursor-move"
+                                animation={200}
+                                v-model={state.columns}
+                                onUpdate={fetchDragUpdate}
+                            >
+                                {state.columns.map(item => (
+                                    <n-element key={item.uid} class="chunk-column flex items-center overflow-hidden p-ie-14 cursor-pointer">
+                                        <div class="flex p-block-10 p-inline-12 cursor-move">
+                                            <n-icon size={20} color="var(--primary-color)">
+                                                <Grid />
+                                            </n-icon>
+                                        </div>
+                                        <n-checkbox
+                                            focusable={false}
+                                            disabled={item.disabled}
+                                            v-model:checked={item.check}
+                                            on-update:checked={(c: boolean) => fetchChnage(c, item)}
+                                        >
+                                            <div
+                                                title={item.label}
+                                                class="absolute inset-0 overflow-hidden whitespace-nowrap text-ellipsis"
                                             >
-                                                <div class="flex p-block-10 p-inline-12 cursor-move">
-                                                    <n-icon size={20} color="var(--primary-color)">
-                                                        <Grid />
-                                                    </n-icon>
-                                                </div>
-                                                <n-checkbox
-                                                    focusable={false}
-                                                    disabled={item.disabled}
-                                                    v-model:checked={item.check}
-                                                    on-update:checked={(c: boolean) => fetchChnage(c, item)}
-                                                >
-                                                    <div
-                                                        title={item.label}
-                                                        class="absolute inset-0 overflow-hidden whitespace-nowrap text-ellipsis"
-                                                    >
-                                                        {item.label}
-                                                    </div>
-                                                </n-checkbox>
-                                            </n-element>
-                                        ))}
-                                    </common-base-draggable>
-                                </n-scrollbar>
-                            </n-element>
-                        )
-                    }}
+                                                {item.label}
+                                            </div>
+                                        </n-checkbox>
+                                    </n-element>
+                                ))}
+                            </common-base-draggable>
+                        </n-scrollbar>
+                    </common-base-content-popover>
                 </common-base-popover>
             )
         }

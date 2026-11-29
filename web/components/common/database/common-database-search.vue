@@ -60,6 +60,19 @@ export default defineComponent({
                 return isObject<Omix>(node.type) ? names.includes(node.type.name) : false
             })
         }
+        /**把排版规则写回列节点，并按 database 顺序排列；未挂载 vnode 只能通过 props 接收显隐**/
+        function fetchColumnCheckForms<T extends Omix>(vnode: Array<T>): Array<T> {
+            const columns = vnode.map(node => {
+                node.props = node.props ?? {}
+                node.props.database = database.value
+                return node
+            })
+            return columns.sort((a, b) => {
+                const aIndex = database.value.findIndex(item => item.prop === (a.prop ?? a.props?.prop))
+                const bIndex = database.value.findIndex(item => item.prop === (b.prop ?? b.props?.prop))
+                return (aIndex === -1 ? Infinity : aIndex) - (bIndex === -1 ? Infinity : bIndex)
+            })
+        }
         /**操作功能节点判断过滤：只去掉条件渲染为假时产生的注释节点；组件最终是否渲染出内容由 DOM :empty 判断**/
         function fetchColumnCheckFunctions<T extends Omix>(vnode: Array<T>): Array<T> {
             if (isObject<Omix>(vnode[0]?.props) && vnode[0]?.props.abstract) {
@@ -71,7 +84,7 @@ export default defineComponent({
         function fetchColumnTransaction(vnode: Array<Omix>) {
             return {
                 vnode,
-                columns: fetchColumnCheck(vnode, ['CommonDatabaseSearchColumn']),
+                columns: fetchColumnCheckForms(fetchColumnCheck(vnode, ['CommonDatabaseSearchColumn'])),
                 functions: fetchColumnCheckFunctions(fetchColumnCheck(vnode, ['CommonDatabaseSearchFunction']))
             }
         }
