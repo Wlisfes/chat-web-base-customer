@@ -42,7 +42,7 @@ export default defineComponent({
             loading: true,
             subclass: false,
             focus: false,
-            content: '',
+            html: '',
             text: ''
         })
         /**状态主题样式**/
@@ -73,7 +73,7 @@ export default defineComponent({
                 await setState({ loading: false })
                 await fetchWriteContent(htmlContent.value)
                 const { html, text } = await fetchReadContent(vm)
-                return await setState({ content: html, text: text }).then(async () => {
+                return await setState({ html, text }).then(async () => {
                     if (props.initChange) {
                         await fetchEmitContent({ html, text })
                         await emit('change', { vm, html, text })
@@ -106,7 +106,7 @@ export default defineComponent({
             if (!editor.value) return false
             if (!element) {
                 return editor.value.setContent('')
-            } else if (element !== state.content) {
+            } else if (element !== state.html) {
                 return editor.value.setContent(element)
             }
         }
@@ -139,7 +139,7 @@ export default defineComponent({
                     }`,
                     `p {
                         margin: 0;
-                        line-height: 22px
+                        line-height: 24px
                     }`,
                     `.mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before {
                         color: ${vars.value.placeholderColor};
@@ -200,7 +200,7 @@ export default defineComponent({
                         if (event.key === 'Backspace') {
                             const { text, html } = await fetchReadContent(vm)
                             if (text === '' && html === '') {
-                                await setState({ content: html, text })
+                                await setState({ html, text })
                                 await fetchEmitContent({ html, text })
                                 return emit('change', { event, vm, html, text })
                             }
@@ -208,14 +208,15 @@ export default defineComponent({
                     })
                     vm.on('input', async event => {
                         return await fetchReadContent(vm).then(async ({ text, html }) => {
-                            await setState({ content: html, text })
+                            await setState({ html, text })
                             await fetchEmitContent({ html, text })
+                            console.log({ html, text })
                             return await emit('change', { event, vm, html, text })
                         })
                     })
                     vm.on('change', async event => {
                         return await fetchReadContent(vm).then(async ({ text, html }) => {
-                            await setState({ content: html, text })
+                            await setState({ html, text })
                             await fetchEmitContent({ html, text })
                             return emit('change', { event, vm, html, text })
                         })

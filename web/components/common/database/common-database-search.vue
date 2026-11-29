@@ -1,43 +1,27 @@
 <script lang="tsx">
-import { defineComponent, ref, computed, nextTick, Fragment, Comment, PropType, CSSProperties } from 'vue'
-import { useVModels } from '@vueuse/core'
+import { defineComponent, ref, computed, nextTick, Fragment, PropType, Comment, CSSProperties } from 'vue'
 import { Search, DownToBottom, UpToTop } from '@vicons/carbon'
-import { fetchWherer, isObject } from '@/utils'
+import { useVModels } from '@vueuse/core'
+import { isObject } from '@/utils'
 import { FormInst } from 'naive-ui'
 
 export default defineComponent({
     name: 'CommonDatabaseSearch',
     emits: [
         'update:when',
-        '-update:when',
+        'update:loading',
+        'update:initialize',
+        'update:formState',
         'update:database',
         '-update:database',
-        'update:loading',
-        '-update:loading',
-        'update:initialize',
-        '-update:initialize',
-        'update:formState',
-        '-update:formState',
         '-submit',
         '-restore'
     ],
     props: {
         /**操作功能**/
         function: { type: Array as PropType<Array<'search' | 'restore' | 'collapse' | 'deploy' | 'abstract'>>, default: () => [] },
-        /**操作功能根节点样式**/
-        functionClass: { type: String, default: '' },
-        /**移除对边圆角**/
-        square: { type: Array as PropType<Array<'l-t' | 'l-b' | 'r-t' | 'r-b'>>, default: () => [] },
-        /**移除指定方向边框；bordered 为 false 时整体无边框**/
-        borderLess: { type: Array as PropType<Array<'top' | 'right' | 'bottom' | 'left'>>, default: () => [] },
-        /**开启边框**/
-        bordered: { type: Boolean, default: true },
         /**折叠收缩配置**/
         when: { type: Boolean, default: true },
-        /**收缩最小显示行**/
-        line: { type: Number, default: 0 },
-        /**边距值**/
-        limit: { type: Number, default: 0 },
         /**开启loading**/
         loading: { type: Boolean, default: false },
         /**初始化状态**/
@@ -47,7 +31,7 @@ export default defineComponent({
         /**表单节点样式**/
         formClass: { type: String, default: '' },
         /**表单item最新宽度**/
-        formMinmax: { type: Number, default: 200 },
+        formMinmax: { type: Number, default: 240 },
         /**表单对象**/
         formState: { type: Object as PropType<Omix>, default: () => ({}) },
         /**文案描述宽度**/
@@ -59,28 +43,13 @@ export default defineComponent({
         const formOptions = ref<Omix>({})
         const formRef = ref({} as Omix<FormInst>)
         const { when, loading, initialize, formState, database } = useVModels(props, emit)
-        /**最小折叠高度**/
-        const height = computed(() => fetchWherer(Boolean(props.line), 10 + 32 * props.line + (props.line - 1) * 10, 0))
-        /**表单样式**/
-        const formClass = computed(() => ({
-            [`common-database-formstate ${props.formClass}`]: true,
-            'p-be-12': when.value || (database.value.length > 0 && database.value.some(item => item.check))
+        const styled = computed<CSSProperties>(() => ({
+            gap: '10px',
+            display: 'grid',
+            'grid-auto-flow': 'row dense',
+            '--n-form-minmax': `${props.formMinmax}px`,
+            'grid-template-columns': 'repeat(auto-fill, minmax(min(100%, var(--n-form-minmax, 240px)), 1fr))'
         }))
-        /**圆角、边框样式**/
-        const cardStyle = computed<CSSProperties>(() => {
-            const leftTopRadius = props.square.includes('l-t') ? '0px' : 'var(--n-border-radius)'
-            const leftBottomRadius = props.square.includes('l-b') ? '0px' : 'var(--n-border-radius)'
-            const rightTopRadius = props.square.includes('r-t') ? '0px' : 'var(--n-border-radius)'
-            const rightBottomRadius = props.square.includes('r-b') ? '0px' : 'var(--n-border-radius)'
-            const style: CSSProperties = {
-                borderRadius: `${leftTopRadius} ${rightTopRadius} ${rightBottomRadius} ${leftBottomRadius}`
-            }
-            if (props.borderLess.includes('top')) style.borderTopWidth = '0px'
-            if (props.borderLess.includes('right')) style.borderRightWidth = '0px'
-            if (props.borderLess.includes('bottom')) style.borderBottomWidth = '0px'
-            if (props.borderLess.includes('left')) style.borderLeftWidth = '0px'
-            return style
-        })
         /**展开、收起**/
         async function fetchClickUpdate() {
             return await nextTick(() => (when.value = !when.value))
@@ -91,15 +60,16 @@ export default defineComponent({
                 return isObject<Omix>(node.type) ? names.includes(node.type.name) : false
             })
         }
-        /**表单字段节点判断过滤**/
+        /**把排版规则写回列节点，并按 database 顺序排列；未挂载 vnode 只能通过 props 接收显隐**/
         function fetchColumnCheckForms<T extends Omix>(vnode: Array<T>): Array<T> {
             const columns = vnode.map(node => {
+                node.props = node.props ?? {}
                 node.props.database = database.value
                 return node
             })
             return columns.sort((a, b) => {
-                const aIndex = database.value.findIndex(item => item.prop === (a.prop ?? a.props.prop))
-                const bIndex = database.value.findIndex(item => item.prop === (b.prop ?? b.props.prop))
+                const aIndex = database.value.findIndex(item => item.prop === (a.prop ?? a.props?.prop))
+                const bIndex = database.value.findIndex(item => item.prop === (b.prop ?? b.props?.prop))
                 return (aIndex === -1 ? Infinity : aIndex) - (bIndex === -1 ? Infinity : bIndex)
             })
         }
@@ -114,7 +84,6 @@ export default defineComponent({
         function fetchColumnTransaction(vnode: Array<Omix>) {
             return {
                 vnode,
-                headers: fetchColumnCheck(vnode, ['CommonBaseHeader']),
                 columns: fetchColumnCheckForms(fetchColumnCheck(vnode, ['CommonDatabaseSearchColumn'])),
                 functions: fetchColumnCheckFunctions(fetchColumnCheck(vnode, ['CommonDatabaseSearchFunction']))
             }
@@ -124,78 +93,69 @@ export default defineComponent({
         expose(formOptions.value)
 
         return () => {
-            const { headers, columns, functions } = fetchColumnTransaction((slots.default?.() ?? []) as Array<Omix>)
+            const { columns, functions } = fetchColumnTransaction((slots.default?.() ?? []) as Array<Omix>)
 
             return (
-                <common-base-element
-                    class="common-database-search flex flex-col overflow-hidden"
-                    style={{ '--n-form-minmax': `${props.formMinmax}px` }}
-                >
-                    {headers.length > 0 && <Fragment>{headers}</Fragment>}
-                    <common-base-element class="flex flex-col overflow-hidden" style={cardStyle.value}>
-                        {columns.length > 0 && (
-                            <common-base-collapse base-height={height.value} v-model:when={when.value}>
-                                <form-base-container
-                                    ref={formRef}
-                                    class={formClass.value}
-                                    label-placement="left"
-                                    model={formState.value}
-                                    show-label={props.showLabel}
-                                    label-width={props.labelWidth}
-                                >
-                                    <Fragment>{columns}</Fragment>
-                                </form-base-container>
-                            </common-base-collapse>
+                <common-base-element is-white class="common-database-search flex flex-col relative overflow-hidden">
+                    <common-base-header
+                        title="短信模板"
+                        document="未通过审核的模板不能用于发送短信"
+                        class-name="flex gap-x-10 m-be-auto"
+                        class="justify-between p-inline-20 p-bs-16"
+                    >
+                        {functions}
+                        {props.function.includes('search') && (
+                            <common-base-button
+                                class="min-w-80"
+                                type="primary"
+                                icon={Search}
+                                secondary={initialize.value || loading.value ? false : true}
+                                loading={initialize.value || loading.value}
+                                disabled={loading.value || initialize.value}
+                                onClick={(e: MouseEvent) => emit('-submit', formState.value)}
+                            >
+                                查询
+                            </common-base-button>
                         )}
-                        {props.function.length + functions.length > 0 && (
-                            <n-element class={`flex flex-wrap gap-10 ${props.functionClass}`}>
-                                {functions.length > 0 && (
-                                    <Fragment>
-                                        <div class="common-database-search-actions">{functions}</div>
-                                        {props.function.includes('abstract') && (
-                                            <n-divider vertical class="h-[var(--height-medium)]! m-0!" />
-                                        )}
-                                    </Fragment>
-                                )}
-                                {props.function.includes('search') && (
-                                    <common-base-button
-                                        class="min-w-80"
-                                        type="primary"
-                                        icon={Search}
-                                        secondary={initialize.value || loading.value ? false : true}
-                                        loading={initialize.value || loading.value}
-                                        disabled={loading.value || initialize.value}
-                                        onClick={(e: MouseEvent) => emit('-submit', formState.value)}
-                                    >
-                                        查询
-                                    </common-base-button>
-                                )}
-                                {props.function.includes('restore') && columns.length > 0 && (
-                                    <common-base-button class="min-w-80" disabled={initialize.value} onClick={() => emit('-restore')}>
-                                        重置
-                                    </common-base-button>
-                                )}
-                                {props.function.includes('collapse') && columns.length > 0 && (
-                                    <common-base-button
-                                        class="min-w-80"
-                                        icon={when.value ? UpToTop : DownToBottom}
-                                        disabled={initialize.value}
-                                        onClick={fetchClickUpdate}
-                                    >
-                                        {when.value ? '收起' : '展开'}
-                                    </common-base-button>
-                                )}
-                                {props.function.includes('deploy') && columns.length > 0 && (
-                                    <common-database-search-settings
-                                        columns={columns}
-                                        initialize={initialize.value}
-                                        v-model:database={database.value}
-                                        on-update:database={(...args: Array<any>) => emit('-update:database', ...args)}
-                                    ></common-database-search-settings>
-                                )}
-                            </n-element>
+                        {props.function.includes('restore') && columns.length > 0 && (
+                            <common-base-button class="min-w-80" disabled={initialize.value} onClick={() => emit('-restore')}>
+                                重置
+                            </common-base-button>
                         )}
-                    </common-base-element>
+                        {props.function.includes('collapse') && columns.length > 0 && (
+                            <common-base-button
+                                class="min-w-80"
+                                icon={when.value ? UpToTop : DownToBottom}
+                                disabled={initialize.value}
+                                onClick={fetchClickUpdate}
+                            >
+                                {when.value ? '收起' : '展开'}
+                            </common-base-button>
+                        )}
+                        {props.function.includes('deploy') && columns.length > 0 && (
+                            <common-database-search-settings
+                                columns={columns}
+                                initialize={initialize.value}
+                                v-model:database={database.value}
+                                on-update:database={(...args: Array<any>) => emit('-update:database', ...args)}
+                            ></common-database-search-settings>
+                        )}
+                    </common-base-header>
+                    {columns.length > 0 && (
+                        <common-base-collapse v-model:when={when.value}>
+                            <form-base-container
+                                ref={formRef}
+                                style={styled.value}
+                                class={`common-database-formstate ${props.formClass}`}
+                                label-placement="left"
+                                model={formState.value}
+                                show-label={props.showLabel}
+                                label-width={props.labelWidth}
+                            >
+                                <Fragment>{columns}</Fragment>
+                            </form-base-container>
+                        </common-base-collapse>
+                    )}
                 </common-base-element>
             )
         }
@@ -204,23 +164,8 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.common-database-search {
-    position: relative;
-    padding-inline-start: var(--common-limit-width);
-    padding-inline-end: var(--common-limit-width);
-    padding-block-start: var(--common-limit-width);
-}
-.common-database-search-actions {
-    display: contents;
-    &:empty + :deep(.n-divider) {
-        display: none;
-    }
-}
 .common-database-formstate {
-    gap: 10px;
-    display: grid;
-    grid-auto-flow: row dense;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--n-form-minmax)), 1fr));
+    position: relative;
     &.formstate-collapse :deep(.common-database-search-column.grid-col-span-2) {
         grid-column: span 1 / span 1 !important;
     }
