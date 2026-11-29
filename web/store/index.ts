@@ -1,7 +1,7 @@
 export * from '@/utils'
 export * from '@/store/modules/mouse'
 export * from '@/store/modules/global'
-export * from '@/store/modules/template'
+export * from '@/store/modules/sms/template'
 import { defineStore, storeToRefs } from 'pinia'
 import { isReactive, toRaw } from 'vue'
 

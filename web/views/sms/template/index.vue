@@ -1,16 +1,16 @@
 <script lang="tsx">
 import { defineComponent, h, onMounted } from 'vue'
 import { Chat, Settings } from '@vicons/carbon'
-import { useTemplateStore, useStore } from '@/store'
+import { useSmsTemplateStore, useStore } from '@/store'
 import * as feedback from '@/components/sms/hooks'
 
 export default defineComponent({
     name: 'WebSmsTemplate',
     async httpServer({ pinia }) {
-        return await useTemplateStore(pinia).fetchInitialize()
+        return await useSmsTemplateStore(pinia).fetchInitialize()
     },
     setup() {
-        const { formRef, state, formState, chunkOptions, fetchRefresh } = useStore(useTemplateStore)
+        const { formRef, state, formState, chunkOptions, fetchRefresh } = useStore(useSmsTemplateStore)
 
         /**首屏由 httpServer 拉数据；服务端没拿到数据时补一次，避免页面空白**/
         onMounted(() => {

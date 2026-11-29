@@ -3,7 +3,7 @@ import { useChunkService } from '@/hooks/modules/hook-chunk-service'
 import { useColumnService } from '@/hooks/modules/hook-column-service'
 import * as Service from '@/api'
 
-export const useTemplateStore = defineStore('APP_NEST_TEMPLATE_STORE', () => {
+export const useSmsTemplateStore = defineStore('APP_SMS_TEMPLATE_STORE', () => {
     /**模板静态枚举。首屏卡片要显示类型、审核状态文案，必须和列表一起在服务端拉完**/
     const { chunkOptions, fetchChunkService } = useChunkService(() => Service.httpBaseSmsTemplateEnums(), {
         immediate: false
