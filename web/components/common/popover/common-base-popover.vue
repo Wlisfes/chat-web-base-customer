@@ -11,6 +11,8 @@ export default defineComponent({
         visible: { type: Boolean, default: false },
         /**弹出位置**/
         placement: { type: String as PropType<PopoverPlacement>, default: 'bottom' },
+        /**触发方式，click 点自身切换、hover 悬浮、manual 全靠外部控制**/
+        trigger: { type: String as PropType<'click' | 'hover' | 'focus' | 'manual'>, default: 'click' },
         /**水平偏移，正数向右、负数向左**/
         offsetX: { type: Number, default: 0 },
         /**垂直偏移，正数向下、负数向上**/
@@ -76,7 +78,7 @@ export default defineComponent({
                 <n-popover
                     ref={instance}
                     placement={props.placement}
-                    trigger="click"
+                    trigger={props.trigger}
                     show={props.visible}
                     content-class={marker}
                     onClickoutside={props.onClickoutside}
