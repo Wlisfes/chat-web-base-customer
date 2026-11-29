@@ -13,7 +13,7 @@ export default defineComponent({
         textContent: { type: String, default: '' }
     },
     setup(props, { emit, slots }) {
-        const { state, setState } = useState({
+        const { state } = useState({
             hint: false,
             items: ['sign', 'string', 'url', 'phone', 'date']
         })
@@ -51,14 +51,8 @@ export default defineComponent({
                     <n-tag type="success" size="small" round bordered={false} class="h-20 text-12 p-inline-8!">
                         {`${faseNode.value.count} 条`}
                     </n-tag>
-                    <common-base-popover
-                        offset-x={7}
-                        class="max-w-360"
-                        placement="top-end"
-                        v-model:visible={state.hint}
-                        on-clickoutside={() => setState({ hint: false })}
-                    >
-                        <common-base-trigger-popover v-model:visible={state.hint} class="flex items-center cursor-pointer">
+                    <common-base-popover offset-x={7} class="max-w-360" placement="top-end" v-model:visible={state.hint}>
+                        <common-base-trigger-popover class="flex items-center cursor-pointer">
                             <n-icon size={16}>{h(HelpFilled)}</n-icon>
                         </common-base-trigger-popover>
                         <common-base-content-popover>
