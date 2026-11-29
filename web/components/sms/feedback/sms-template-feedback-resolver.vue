@@ -74,7 +74,8 @@ export default defineComponent({
                         await Service.httpBaseSmsUpdateMineTemplate({
                             keyId: props.node.keyId,
                             templateName: formState.value.templateName,
-                            content: formState.value.content
+                            content: formState.value.content,
+                            htmlContent: formState.value.htmlContent
                         })
                     }
                     return await setState({ visible: false }).then(async () => {
