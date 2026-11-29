@@ -1,17 +1,21 @@
 <script lang="tsx">
-import { defineComponent, h } from 'vue'
-import { storeToRefs } from 'pinia'
+import { defineComponent, h, onMounted } from 'vue'
 import { Chat, Settings } from '@vicons/carbon'
 import { useTemplateStore, useStore } from '@/store'
 import * as feedback from '@/components/sms/hooks'
 
 export default defineComponent({
     name: 'WebSmsTemplate',
-    async httpServer() {
-        return await useTemplateStore().fetchInitialize()
+    async httpServer({ pinia }) {
+        return await useTemplateStore(pinia).fetchInitialize()
     },
     setup() {
         const { formRef, state, formState, chunkOptions, fetchRefresh } = useStore(useTemplateStore)
+
+        /**首屏由 httpServer 拉数据；服务端没拿到数据时补一次，避免页面空白**/
+        onMounted(() => {
+            if (!state.dataSource.length) return fetchRefresh()
+        })
 
         /**新增短信模板**/
         async function fetchCreateSmsTemplate() {
@@ -84,7 +88,7 @@ export default defineComponent({
                 </common-database-search>
                 <common-base-scrollbar>
                     <common-base-columns-template class="gap-20 p-inline-20 p-block-20" type="auto-fill" number={360}>
-                        {state.dataSource.map((item: Omix) => (
+                        {(state.dataSource ?? []).map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
                                     <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>

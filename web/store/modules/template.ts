@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { useChunkService, useColumnService } from '@/hooks'
+import { useChunkService } from '@/hooks/modules/hook-chunk-service'
+import { useColumnService } from '@/hooks/modules/hook-column-service'
 import * as Service from '@/api'
 
 export const useTemplateStore = defineStore('APP_NEST_TEMPLATE_STORE', () => {

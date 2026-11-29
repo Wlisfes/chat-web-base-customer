@@ -1,9 +1,9 @@
 import { createApp, render, createVNode, nextTick, App, Component, getCurrentInstance } from 'vue'
+import { fetchDelay, fetchHandler, isEmpty } from '@/utils/modules/common'
 import { createPinia, getActivePinia } from 'pinia'
 import { dateZhCN, zhCN } from 'naive-ui'
 import { useProvider } from '@/hooks'
 import { createRouter } from '@/router'
-import * as utils from '@/utils'
 
 export interface RestComponent {
     element: HTMLElement
@@ -57,7 +57,7 @@ export async function createComponent<T extends Omix>(
 
     /**组件销毁**/
     async function unmount(delay: number = 300): Promise<Omix> {
-        return await utils.fetchDelay(delay, async () => {
+        return await fetchDelay(delay, async () => {
             app.unmount()
             return element.remove()
         })
@@ -65,7 +65,7 @@ export async function createComponent<T extends Omix>(
 
     /**组件关闭事件**/
     async function onClose(scope: Omix<{ done: Function }>): Promise<Omix> {
-        if ((opts.destroy ?? true) || utils.isEmpty(props.onClose)) {
+        if ((opts.destroy ?? true) || isEmpty(props.onClose)) {
             return await scope.done({ visible: false }).then(async () => {
                 return await unmount()
             })
@@ -75,7 +75,7 @@ export async function createComponent<T extends Omix>(
 
     /**组件提交表单事件**/
     async function onSubmit(scope: Omix<{ done: Function }>): Promise<Omix> {
-        return await utils.fetchHandler(Boolean(props.onSubmit), async () => {
+        return await fetchHandler(Boolean(props.onSubmit), async () => {
             return props.onSubmit!({ ...scope, unmount })
         })
     }

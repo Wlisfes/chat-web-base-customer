@@ -1,4 +1,4 @@
-import { createComponent, PropsState } from '@/utils'
+import { createComponent, PropsState } from '@/utils/modules/component'
 
 /**新增、编辑短信模板**/
 export async function fetchSmsTemplateResolver(props: PropsState<Omix>) {
