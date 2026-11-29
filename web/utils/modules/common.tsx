@@ -57,6 +57,11 @@ export function fetchConcat<T>(...list: Array<Array<T>>): T[] {
     return list.flat()
 }
 
+/**按条件取出列表中的一项，找不到时返回空对象。**/
+export function fetchCurrent<T>(data: Array<T>, callback: (e: T) => boolean) {
+    return (data.find(item => callback(item)) ?? {}) as T
+}
+
 /**延时方法**/
 export function fetchDelay<T>(delay = 100, handler?: Function): Promise<T> {
     return new Promise(resolve => {
