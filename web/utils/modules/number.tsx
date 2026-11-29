@@ -1,5 +1,9 @@
 import big from 'big.js'
 
+export function fetchPlusNumber(a: any, b: any) {
+    return new big(Number(a || 0)).plus(Number(b || 0)).toNumber()
+}
+
 export function fetchDivNumber(a: any, b: any) {
     return new big(Number(a || 0)).div(Number(b || 0)).toNumber()
 }

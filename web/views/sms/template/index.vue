@@ -1,22 +1,31 @@
 <script lang="tsx">
-import { defineComponent, h, onMounted } from 'vue'
+import { defineComponent, h } from 'vue'
+import { useChunkService, useColumnService } from '@/hooks'
 import { Chat, Settings } from '@vicons/carbon'
-import { useSmsTemplateStore, useStore } from '@/store'
 import * as feedback from '@/components/sms/hooks'
+import * as Service from '@/api'
 
 export default defineComponent({
     name: 'WebSmsTemplate',
-    async httpServer({ pinia }) {
-        return await useSmsTemplateStore(pinia).fetchInitialize()
-    },
     setup() {
-        /**解构 store：ref/computed 拿到 ref（formState/chunkOptions 要 .value），reactive 的 state 直接访问**/
-        const { formRef, state, formState, chunkOptions, fetchRefresh, fetchInitialize } = useStore(useSmsTemplateStore)
-
-        /**首屏由 httpServer 拉数据；客户端跳转进来或服务端没拿到数据时补一次，避免页面空白**/
-        onMounted(() => {
-            if (!state.dataSource.length || !Object.keys(chunkOptions.value).length) return fetchInitialize()
+        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsTemplateEnums(), {
+            immediate: true
         })
+        const { formRef, state, formState, fetchRefresh } = useColumnService(
+            (base, payload) => Service.httpBaseSmsColumnMineTemplate({ ...payload, page: base.page, size: base.size }),
+            {
+                formState: {
+                    /**模糊搜索关键词**/
+                    vague: undefined,
+                    /**短信应用**/
+                    appKeyId: undefined,
+                    /**模板类型**/
+                    type: undefined,
+                    /**审核状态**/
+                    audit: undefined
+                }
+            }
+        )
 
         /**新增短信模板**/
         async function fetchCreateSmsTemplate() {
@@ -88,8 +97,8 @@ export default defineComponent({
                     </common-database-search-column>
                 </common-database-search>
                 <common-base-scrollbar>
-                    <common-base-columns-template class="gap-20 p-inline-20 p-block-20" type="auto-fill" number={360}>
-                        {(state.dataSource ?? []).map((item: Omix) => (
+                    <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={360}>
+                        {state.dataSource.map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
                                     <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>
