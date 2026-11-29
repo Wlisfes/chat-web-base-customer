@@ -52,6 +52,15 @@ export function httpBaseSmsTemplateEnums() {
     })
 }
 
+/**当前登录客户查询自己的短信模板详情。**/
+export function httpBaseSmsTemplateResolver(data: Omix) {
+    return request({
+        url: '/api/sms/template/mine/resolve',
+        method: 'POST',
+        data
+    })
+}
+
 /**当前登录客户的短信模板分页列表。客户身份由 token 解析，不传 userKeyId。**/
 export function httpBaseSmsColumnMineTemplate(data: Omix) {
     return request({

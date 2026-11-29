@@ -1,5 +1,5 @@
 <script lang="tsx">
-import { computed, defineComponent, PropType } from 'vue'
+import { defineComponent, PropType } from 'vue'
 import { useFormService, useSelectService } from '@/hooks'
 import { fetchNotifyService } from '@/plugins'
 import * as Service from '@/api'
@@ -46,10 +46,11 @@ export default defineComponent({
                     return await setState({ initialize: false })
                 })
             } else {
-                // taskNames.unshift(Service.httpBaseSkylineOrganizationResolver({ keyId: props.node.keyId }))
+                taskNames.unshift(Service.httpBaseSmsTemplateResolver({ keyId: props.node.keyId }))
             }
             return await Promise.all(taskNames).then(async ([{ data }]) => {
                 try {
+                    console.log(data)
                     // return await setForm(fetchReste(data)).then(async () => {
                     //     return await setState({ initialize: false })
                     // })
