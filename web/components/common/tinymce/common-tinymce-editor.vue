@@ -139,7 +139,7 @@ export default defineComponent({
                     }`,
                     `p {
                         margin: 0;
-                        line-height: 22px
+                        line-height: 24px
                     }`,
                     `.mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before {
                         color: ${vars.value.placeholderColor};

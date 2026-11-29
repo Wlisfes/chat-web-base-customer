@@ -48,87 +48,64 @@ export default defineComponent({
 
         return () => (
             <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
-                <common-database-search
-                    is-white
-                    form-class="p-inline-20"
-                    ref={formRef}
-                    label-width={85}
-                    v-model:loading={state.loading}
-                    v-model:when={state.when}
-                    v-model:database={state.database}
-                    v-model:formState={formState.value}
-                >
-                    <common-database-search-column prop="templateId" label="模板ID">
-                        <form-base-input
-                            clearable
-                            placeholder="请输入模板名称/ID"
-                            v-model:value={formState.value.templateId}
-                            on-submit={fetchRefresh}
-                        ></form-base-input>
-                    </common-database-search-column>
-                    <common-database-search-column prop="templateName" label="模板名称">
-                        <form-base-input
-                            clearable
-                            placeholder="请输入模板名称"
-                            v-model:value={formState.value.templateName}
-                            on-submit={fetchRefresh}
-                        ></form-base-input>
-                    </common-database-search-column>
-                    <common-database-search-column prop="type" label="短信类型">
-                        <form-base-select
-                            clearable
-                            placeholder="全部类型"
-                            options={chunkOptions.value.typeOptions}
-                            v-model:value={formState.value.type}
-                        ></form-base-select>
-                    </common-database-search-column>
-                    <common-database-search-column prop="audit" label="审核状态">
-                        <form-base-select
-                            clearable
-                            placeholder="全部状态"
-                            options={chunkOptions.value.auditOptions}
-                            v-model:value={formState.value.audit}
-                        ></form-base-select>
-                    </common-database-search-column>
-                </common-database-search>
+                <common-base-element is-white class="flex items-center justify-between p-inline-20 p-block-16">
+                    <common-base-header title="短信模板">
+                        <common-base-button type="primary" icon="nest-plus" onClick={fetchCreateSmsTemplate}>
+                            添加模板
+                        </common-base-button>
+                    </common-base-header>
+                    <common-database-search
+                        class="p-inline-20 gap-y-5 flex-1"
+                        ref={formRef}
+                        label-width={85}
+                        v-model:loading={state.loading}
+                        v-model:when={state.when}
+                        v-model:database={state.database}
+                        v-model:formState={formState.value}
+                    >
+                        <common-database-search-column prop="vague" label="模板ID">
+                            <form-base-input
+                                clearable
+                                placeholder="请输入模板名称/模板ID"
+                                v-model:value={formState.value.vague}
+                                on-submit={fetchRefresh}
+                            ></form-base-input>
+                        </common-database-search-column>
+                        <common-database-search-column prop="type" label="短信类型">
+                            <form-base-select
+                                clearable
+                                placeholder="全部类型"
+                                options={chunkOptions.value.typeOptions}
+                                v-model:value={formState.value.type}
+                            ></form-base-select>
+                        </common-database-search-column>
+                        <common-database-search-column prop="audit" label="审核状态">
+                            <form-base-select
+                                clearable
+                                placeholder="全部状态"
+                                options={chunkOptions.value.auditOptions}
+                                v-model:value={formState.value.audit}
+                            ></form-base-select>
+                        </common-database-search-column>
+                    </common-database-search>
+                </common-base-element>
                 <common-base-scrollbar>
                     <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={360}>
                         {state.dataSource.map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
-                                    <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>
-                                        <n-icon size={28} color="var(--n-icon-color)">
-                                            {h(Chat)}
-                                        </n-icon>
-                                    </common-base-alert-wrapper>
-                                    <div class="flex flex-col flex-1 gap-y-2 overflow-hidden">
-                                        <n-ellipsis tooltip={false}>
-                                            <n-text class="text-16 line-height-24" depth={1}>
-                                                {item.templateName ?? '-'}
-                                            </n-text>
-                                        </n-ellipsis>
-                                        <n-text class="line-height-22" depth={3}>
-                                            {item.templateId ?? '-'}
-                                        </n-text>
-                                    </div>
-                                    <div class="m-be-auto flex items-center gap-x-12">
-                                        <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
-                                    </div>
+                                    <n-h1 class="text-18 line-height-24 m-0! flex-1 overflow-hidden">
+                                        <n-ellipsis tooltip={false}>{item.templateName ?? '-'}</n-ellipsis>
+                                    </n-h1>
+                                    <common-base-chunk value={item.type} items={chunkOptions.value.typeOptions}></common-base-chunk>
+                                    <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
                                 </div>
-                                <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 relative overflow-hidden">
-                                    <common-base-columns-wrapper label-class="w-4.6em m-ie-10" label="短信类型">
-                                        <common-base-chunk value={item.type} items={chunkOptions.value.typeOptions}></common-base-chunk>
-                                    </common-base-columns-wrapper>
-                                    <common-base-columns-wrapper label-class="w-4.6em m-ie-10" label="模板内容">
-                                        <n-ellipsis line-clamp={2} tooltip={false}>
-                                            {item.content ?? '-'}
-                                        </n-ellipsis>
-                                    </common-base-columns-wrapper>
-                                    <common-base-columns-wrapper label-class="w-4.6em m-ie-10" label="创建时间">
-                                        {item.createTime ?? '-'}
-                                    </common-base-columns-wrapper>
-                                </div>
-                                <div
+                                <common-tinymce-wash-render
+                                    content={item.htmlContent}
+                                    class="p-inline-14 p-be-14 overflow-hidden"
+                                    onClick={() => fetchUpdateSmsTemplate(item)}
+                                ></common-tinymce-wash-render>
+                                {/* <div
                                     class="flex p-14 gap-x-14 items-center justify-end"
                                     style={{ transition: 'border-color 0.3s var(--n-bezier)', borderTop: '1px solid var(--divider-color)' }}
                                 >
@@ -139,7 +116,7 @@ export default defineComponent({
                                         icon={Settings}
                                         onClick={() => fetchUpdateSmsTemplate(item)}
                                     ></common-base-button>
-                                </div>
+                                </div> */}
                             </common-base-element>
                         ))}
                     </common-base-columns-template>

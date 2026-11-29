@@ -25,7 +25,7 @@ export default defineComponent({
                 /**短信应用主键**/
                 appKeyId: props.node.appKeyId,
                 /**模板名称**/
-                templateName: props.node.templateName ?? 'dasdasda',
+                templateName: props.node.templateName,
                 /**模板内容**/
                 content: props.node.content,
                 /**模板原始内容**/
@@ -50,10 +50,9 @@ export default defineComponent({
             }
             return await Promise.all(taskNames).then(async ([{ data }]) => {
                 try {
-                    console.log(data)
-                    // return await setForm(fetchReste(data)).then(async () => {
-                    //     return await setState({ initialize: false })
-                    // })
+                    return await setForm(fetchReste({ ...data })).then(async () => {
+                        return await setState({ initialize: false })
+                    })
                 } catch (err) {
                     return await setState({ initialize: false }).then(async () => {
                         return await fetchNotifyService({ type: 'error', title: err.message })

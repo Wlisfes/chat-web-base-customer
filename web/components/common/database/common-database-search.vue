@@ -62,7 +62,7 @@ export default defineComponent({
                         <form-base-container
                             ref={formRef}
                             style={styled.value}
-                            class="common-database-formstate"
+                            class={`common-database-formstate ${props.formClass}`}
                             label-placement="left"
                             model={formState.value}
                             show-label={props.showLabel}
@@ -80,10 +80,7 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .common-database-formstate {
-    gap: 10px;
-    display: grid;
-    grid-auto-flow: row dense;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--n-form-minmax, 200)), 1fr));
+    position: relative;
     &.formstate-collapse :deep(.common-database-search-column.grid-col-span-2) {
         grid-column: span 1 / span 1 !important;
     }
