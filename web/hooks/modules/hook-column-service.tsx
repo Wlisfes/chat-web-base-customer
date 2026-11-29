@@ -1,4 +1,4 @@
-import { ref, Ref, toRefs, onMounted, computed } from 'vue'
+import { ref, Ref, toRefs, onMounted, computed, getCurrentInstance } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { FormInst, DataTableColumn } from 'naive-ui'
 import { Observer, fetchExclude, fetchHandler, isNotEmpty } from '@/utils'
@@ -86,8 +86,10 @@ export function useColumnService<T extends Omix, U extends Omix, R extends Omix>
         ...(options.options ?? {})
     } as BaseServiceState<T> & Omix<R>)
 
-    /**初始化**/
-    onMounted(fetchInitialize)
+    /**初始化。store 里调用时没有组件实例，onMounted 会告警且不执行，这里先判断再挂**/
+    if (getCurrentInstance()) {
+        onMounted(fetchInitialize)
+    }
     async function fetchInitialize() {
         return await setState({ visible: true } as never).then(async () => {
             const tasks: Array<any> = []

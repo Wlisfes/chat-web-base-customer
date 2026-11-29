@@ -1,26 +1,33 @@
 <script lang="tsx">
 import { defineComponent, h } from 'vue'
+import { storeToRefs } from 'pinia'
 import { Chat, Settings } from '@vicons/carbon'
-import { useChunkService, useColumnService } from '@/hooks'
+import { useTemplateStore, useStore } from '@/store'
 import * as feedback from '@/components/sms/hooks'
-import * as Service from '@/api'
 
 export default defineComponent({
     name: 'WebSmsTemplate',
+    async httpServer() {
+        return await useTemplateStore().fetchInitialize()
+    },
     setup() {
-        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsTemplateEnums(), {
-            immediate: true
-        })
-        const { formRef, state, formState, fetchRefresh } = useColumnService(
-            (base, payload) => Service.httpBaseSmsColumnMineTemplate({ ...payload, page: base.page, size: base.size }),
-            { formState: { templateId: undefined, templateName: undefined, type: undefined, audit: undefined } }
-        )
+        const { formRef, state, formState, chunkOptions, fetchRefresh } = useStore(useTemplateStore)
 
         /**新增短信模板**/
         async function fetchCreateSmsTemplate() {
             return feedback.fetchSmsTemplateResolver({
                 command: 'CREATE',
                 title: '添加模板',
+                onSubmit: () => fetchRefresh()
+            })
+        }
+
+        /**编辑短信模板**/
+        async function fetchUpdateSmsTemplate(node: Omix) {
+            return feedback.fetchSmsTemplateResolver({
+                command: 'UPDATE',
+                title: '编辑模板',
+                node,
                 onSubmit: () => fetchRefresh()
             })
         }
@@ -116,7 +123,13 @@ export default defineComponent({
                                     class="flex p-14 gap-x-14 items-center justify-end"
                                     style={{ transition: 'border-color 0.3s var(--n-bezier)', borderTop: '1px solid var(--divider-color)' }}
                                 >
-                                    <common-base-button class="p-inline-6" secondary icon-size={20} icon={Settings}></common-base-button>
+                                    <common-base-button
+                                        class="p-inline-6"
+                                        secondary
+                                        icon-size={20}
+                                        icon={Settings}
+                                        onClick={() => fetchUpdateSmsTemplate(item)}
+                                    ></common-base-button>
                                 </div>
                             </common-base-element>
                         ))}

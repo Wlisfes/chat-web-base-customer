@@ -1,6 +1,7 @@
 export * from '@/utils'
 export * from '@/store/modules/mouse'
 export * from '@/store/modules/global'
+export * from '@/store/modules/template'
 import { defineStore, storeToRefs } from 'pinia'
 
 /**导出解构函数**/
