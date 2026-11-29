@@ -98,7 +98,7 @@ export default defineComponent({
                 </common-database-search>
                 <common-base-scrollbar>
                     <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={360}>
-                        {(state.dataSource ?? []).map((item: Omix) => (
+                        {state.dataSource.map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
                                     <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>

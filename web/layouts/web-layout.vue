@@ -66,7 +66,7 @@ export default defineComponent({
                         scrollbar-props={{ size: 100, trigger: 'none' }}
                         native-scrollbar={false}
                     >
-                        <common-base-element class="flex flex-col flex-1 relative overflow-hidden bg-[var(--common-body-bg-color)]">
+                        <n-element class="flex flex-col flex-1 relative overflow-hidden bg-[var(--body-color)]">
                             <RouterView>
                                 {{
                                     default: ({ Component, route }: Omix) => {
@@ -74,7 +74,7 @@ export default defineComponent({
                                     }
                                 }}
                             </RouterView>
-                        </common-base-element>
+                        </n-element>
                     </n-layout-content>
                 </n-layout>
             </n-layout>

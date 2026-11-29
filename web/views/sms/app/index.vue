@@ -1,23 +1,26 @@
 <script lang="tsx">
-import { defineComponent, h, onMounted } from 'vue'
+import { defineComponent, h } from 'vue'
+import { useChunkService, useColumnService } from '@/hooks'
 import { Chat, Settings } from '@vicons/carbon'
-import { useGlobal, useSmsAppStore, useStore } from '@/store'
+import { useGlobal, useStore } from '@/store'
+import * as Service from '@/api'
 
 export default defineComponent({
     name: 'WebSmsApp',
-    /**显式传入 pinia，避免 SSR 并发请求共用 activePinia 串到别的请求实例**/
-    async httpServer({ pinia }) {
-        return await useSmsAppStore(pinia).fetchInitialize()
-    },
     setup() {
         const { faseUser } = useStore(useGlobal)
-        /**解构 store：ref/computed 拿到 ref（formState/chunkOptions 要 .value），reactive 的 state 直接访问**/
-        const { formRef, state, formState, chunkOptions, fetchInitialize } = useStore(useSmsAppStore)
-
-        /**首屏由 httpServer 拉数据；客户端跳转进来或服务端没拿到数据时补一次，避免页面空白**/
-        onMounted(() => {
-            if (!state.dataSource.length || !Object.keys(chunkOptions.value).length) return fetchInitialize()
+        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsAppEnums(), {
+            immediate: true
         })
+        const { formRef, state, formState } = useColumnService(
+            (base, payload) => Service.httpBaseSmsColumnMineApp({ ...payload, page: base.page, size: base.size }),
+            {
+                formState: {
+                    /**模糊搜索关键词**/
+                    vague: undefined
+                }
+            }
+        )
 
         return () => (
             <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">

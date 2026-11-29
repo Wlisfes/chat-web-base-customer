@@ -1,6 +1,6 @@
 <script lang="tsx">
 import { defineComponent, ref, computed, nextTick, Fragment, Comment, PropType, CSSProperties } from 'vue'
-import { useVModels, useCurrentElement, useElementSize } from '@vueuse/core'
+import { useVModels } from '@vueuse/core'
 import { Search, DownToBottom, UpToTop } from '@vicons/carbon'
 import { fetchWherer, isObject } from '@/utils'
 import { FormInst } from 'naive-ui'
@@ -56,18 +56,15 @@ export default defineComponent({
         database: { type: Array as PropType<Array<Omix>>, default: () => [] }
     },
     setup(props, { emit, expose, slots }) {
-        const element = useCurrentElement<HTMLElement>()
         const formOptions = ref<Omix>({})
         const formRef = ref({} as Omix<FormInst>)
-        const { width } = useElementSize(element)
         const { when, loading, initialize, formState, database } = useVModels(props, emit)
         /**最小折叠高度**/
         const height = computed(() => fetchWherer(Boolean(props.line), 10 + 32 * props.line + (props.line - 1) * 10, 0))
         /**表单样式**/
         const formClass = computed(() => ({
             [`common-database-formstate ${props.formClass}`]: true,
-            'p-be-12': when.value || (database.value.length > 0 && database.value.some(item => item.check)),
-            'formstate-collapse': width.value < props.formMinmax + 10
+            'p-be-12': when.value || (database.value.length > 0 && database.value.some(item => item.check))
         }))
         /**圆角、边框样式**/
         const cardStyle = computed<CSSProperties>(() => {
@@ -223,7 +220,7 @@ export default defineComponent({
     gap: 10px;
     display: grid;
     grid-auto-flow: row dense;
-    grid-template-columns: repeat(auto-fill, minmax(var(--n-form-minmax), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--n-form-minmax)), 1fr));
     &.formstate-collapse :deep(.common-database-search-column.grid-col-span-2) {
         grid-column: span 1 / span 1 !important;
     }
