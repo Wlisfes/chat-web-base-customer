@@ -10,11 +10,12 @@ export default defineComponent({
         return await useSmsTemplateStore(pinia).fetchInitialize()
     },
     setup() {
-        const { formRef, state, formState, chunkOptions, fetchRefresh } = useStore(useSmsTemplateStore)
+        /**解构 store：ref/computed 拿到 ref（formState/chunkOptions 要 .value），reactive 的 state 直接访问**/
+        const { formRef, state, formState, chunkOptions, fetchRefresh, fetchInitialize } = useStore(useSmsTemplateStore)
 
-        /**首屏由 httpServer 拉数据；服务端没拿到数据时补一次，避免页面空白**/
+        /**首屏由 httpServer 拉数据；客户端跳转进来或服务端没拿到数据时补一次，避免页面空白**/
         onMounted(() => {
-            if (!state.dataSource.length) return fetchRefresh()
+            if (!state.dataSource.length || !Object.keys(chunkOptions.value).length) return fetchInitialize()
         })
 
         /**新增短信模板**/

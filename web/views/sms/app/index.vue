@@ -1,22 +1,23 @@
 <script lang="tsx">
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, onMounted } from 'vue'
 import { Chat, Settings } from '@vicons/carbon'
-import { useChunkService, useColumnService } from '@/hooks'
-import { useGlobal, useStore } from '@/store'
-import { fetchNotifyService } from '@/plugins'
-import * as Service from '@/api'
+import { useGlobal, useSmsAppStore, useStore } from '@/store'
 
 export default defineComponent({
     name: 'WebSmsApp',
+    /**显式传入 pinia，避免 SSR 并发请求共用 activePinia 串到别的请求实例**/
+    async httpServer({ pinia }) {
+        return await useSmsAppStore(pinia).fetchInitialize()
+    },
     setup() {
         const { faseUser } = useStore(useGlobal)
-        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsAppEnums(), {
-            immediate: true
+        /**解构 store：ref/computed 拿到 ref（formState/chunkOptions 要 .value），reactive 的 state 直接访问**/
+        const { formRef, state, formState, chunkOptions, fetchInitialize } = useStore(useSmsAppStore)
+
+        /**首屏由 httpServer 拉数据；客户端跳转进来或服务端没拿到数据时补一次，避免页面空白**/
+        onMounted(() => {
+            if (!state.dataSource.length || !Object.keys(chunkOptions.value).length) return fetchInitialize()
         })
-        const { formRef, state, formState, fetchRefresh } = useColumnService(
-            (base, payload) => Service.httpBaseSmsColumnMineApp({ ...payload, page: base.page, size: base.size }),
-            { formState: { vague: undefined } }
-        )
 
         return () => (
             <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
@@ -37,7 +38,7 @@ export default defineComponent({
                 </common-database-search>
                 <common-base-scrollbar>
                     <common-base-columns-template class="gap-20 p-inline-20 p-block-20" type="auto-fill" number={320}>
-                        {state.dataSource.map((item: Omix) => (
+                        {(state.dataSource ?? []).map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
                                     <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>
