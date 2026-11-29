@@ -1,7 +1,8 @@
 <script lang="tsx">
-import { defineComponent, nextTick, ref, Ref, Fragment, PropType, VNode, watch } from 'vue'
+import { defineComponent, nextTick, ref, Ref, PropType, watch } from 'vue'
 import { PopoverInst, PopoverPlacement } from 'naive-ui'
 import { useVModels } from '@vueuse/core'
+import { isObject } from '@/utils'
 
 export default defineComponent({
     name: 'CommonBasePopover',
@@ -13,9 +14,7 @@ export default defineComponent({
         /**水平偏移，正数向右、负数向左**/
         offsetX: { type: Number, default: 0 },
         /**垂直偏移，正数向下、负数向上**/
-        offsetY: { type: Number, default: 0 },
-        /**触发节点**/
-        element: { type: Object as PropType<VNode> }
+        offsetY: { type: Number, default: 0 }
     },
     setup(props, { slots, emit }) {
         const { visible } = useVModels(props, emit)
@@ -55,14 +54,33 @@ export default defineComponent({
             })
         }
 
-        return () => (
-            <n-popover ref={instance} placement={props.placement} trigger="click" show={visible.value} content-class={marker}>
-                {{
-                    trigger: () => <Fragment>{slots.trigger ? slots.trigger(instance) : props.element}</Fragment>,
-                    default: () => <Fragment>{slots.default && slots.default(instance)}</Fragment>
-                }}
-            </n-popover>
-        )
+        /**节点判断过滤**/
+        function fetchColumnCheck(vnode: Array<Omix>, names: Array<string>) {
+            return vnode.filter(node => {
+                return isObject<Omix>(node.type) ? names.includes(node.type.name) : false
+            })
+        }
+
+        /**子节点分类**/
+        function fetchColumnTransaction(vnode: Array<Omix>) {
+            return {
+                vnode,
+                trigger: fetchColumnCheck(vnode, ['CommonBaseTriggerPopover']),
+                content: fetchColumnCheck(vnode, ['CommonBaseContentPopover'])
+            }
+        }
+
+        return () => {
+            const { trigger, content } = fetchColumnTransaction((slots.default?.() ?? []) as Array<Omix>)
+            return (
+                <n-popover ref={instance} placement={props.placement} trigger="click" show={visible.value} content-class={marker}>
+                    {{
+                        trigger: trigger.length > 0 ? () => trigger[0] : undefined,
+                        default: content.length > 0 ? () => content[0] : undefined
+                    }}
+                </n-popover>
+            )
+        }
     }
 })
 </script>

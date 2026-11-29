@@ -52,18 +52,18 @@ export default defineComponent({
                         {`${faseNode.value.count} 条`}
                     </n-tag>
                     <common-base-popover
+                        offset-x={7}
                         class="max-w-360"
                         placement="top-end"
-                        offset-x={7}
                         v-model:visible={state.hint}
                         on-clickoutside={() => setState({ hint: false })}
-                        element={
-                            <n-icon size={16} onClick={() => setState({ hint: true })}>
-                                {h(HelpFilled)}
-                            </n-icon>
-                        }
                     >
-                        非Ascii码短信内容第一条按70字符计算，超过70字符按67字/条计算；Ascii码短信内容第一条按160字计算，超过则按153字/条计算。
+                        <common-base-trigger-popover v-model:visible={state.hint} class="flex items-center cursor-pointer">
+                            <n-icon size={16}>{h(HelpFilled)}</n-icon>
+                        </common-base-trigger-popover>
+                        <common-base-content-popover>
+                            非Ascii码短信内容第一条按70字符计算，超过70字符按67字/条计算；Ascii码短信内容第一条按160字计算，超过则按153字/条计算。
+                        </common-base-content-popover>
                     </common-base-popover>
                 </div>
             </div>
