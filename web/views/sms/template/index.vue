@@ -1,5 +1,6 @@
 <script lang="tsx">
 import { defineComponent } from 'vue'
+import { Edit, Delete } from '@vicons/carbon'
 import { useChunkService, useColumnService } from '@/hooks'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
@@ -91,7 +92,7 @@ export default defineComponent({
                     </common-database-search-column>
                 </common-database-search>
                 <common-base-scrollbar>
-                    <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={360}>
+                    <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
                         {state.dataSource.map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
@@ -106,18 +107,24 @@ export default defineComponent({
                                     class="p-inline-14 p-be-14 overflow-hidden"
                                     onClick={() => fetchUpdateSmsTemplate(item)}
                                 ></common-tinymce-wash-render>
-                                {/* <div
-                                    class="flex p-14 gap-x-14 items-center justify-end"
-                                    style={{ transition: 'border-color 0.3s var(--n-bezier)', borderTop: '1px solid var(--divider-color)' }}
-                                >
+                                <div class="flex gap-x-14 items-center justify-end p-inline-14 p-be-14 overflow-hidden">
                                     <common-base-button
-                                        class="p-inline-6"
-                                        secondary
-                                        icon-size={20}
-                                        icon={Settings}
+                                        text
+                                        icon={Edit}
+                                        icon-size={24}
+                                        type="primary"
+                                        title="编辑"
                                         onClick={() => fetchUpdateSmsTemplate(item)}
                                     ></common-base-button>
-                                </div> */}
+                                    <common-base-button
+                                        text
+                                        icon={Delete}
+                                        icon-size={24}
+                                        type="error"
+                                        title="删除"
+                                        onClick={() => fetchUpdateSmsTemplate(item)}
+                                    ></common-base-button>
+                                </div>
                             </common-base-element>
                         ))}
                     </common-base-columns-template>

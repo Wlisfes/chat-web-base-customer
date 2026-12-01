@@ -40,7 +40,7 @@ export default defineComponent({
                     ></common-base-header>
                 </common-database-search>
                 <common-base-scrollbar>
-                    <common-base-columns-template class="gap-20 p-inline-20 p-block-20" type="auto-fill" number={320}>
+                    <common-base-columns-template class="gap-20 p-inline-20 p-block-20" type="auto-fill" number={400}>
                         {(state.dataSource ?? []).map((item: Omix) => (
                             <common-base-element key={item.keyId} is-white is-border is-hover>
                                 <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">

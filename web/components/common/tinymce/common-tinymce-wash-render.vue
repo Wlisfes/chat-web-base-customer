@@ -43,6 +43,10 @@ export default defineComponent({
         outline: none;
         pointer-events: none;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        transition:
+            color 0.3s var(--n-bezier),
+            border-color 0.3s var(--n-bezier),
+            background-color 0.3s var(--n-bezier);
     }
 }
 </style>
