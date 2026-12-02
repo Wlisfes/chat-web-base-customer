@@ -1,167 +1,363 @@
 <script lang="tsx">
-import { computed, defineComponent, h, reactive } from 'vue'
-import { DocumentBlank, FolderMoveTo } from '@vicons/carbon'
-import { fetchNotifyService } from '@/plugins'
-import { countPhones, formatNow, nextKey, useSmsState } from '@/views/sms/sms.data'
+import { defineComponent, onMounted, ref } from 'vue'
+import { fetchDialogService, fetchNotifyService } from '@/plugins'
+import { usePagePoll } from '@/components/sms/hooks/use-page-poll'
+import {
+    downloadNumberTemplate,
+    formatCount,
+    normalizeFileRow,
+    normalizeFileSummary,
+    readErrorMessage,
+    readPage,
+    validateNumberFile
+} from '@/components/sms/sms-phase1'
+import * as Service from '@/api'
 
-const statusOptions = [
-    { value: 'ready', label: '校验完成', type: 'success' },
-    { value: 'parsing', label: '解析去重中', type: 'warning' },
-    { value: 'error', label: '格式错误', type: 'error' }
-]
+const FILE_DOC = '上传当前账号的号码包。系统去重并按国际号码校验，单文件最大 20MB、50 万个号码。未校验完成不能用于发送。'
 
 export default defineComponent({
     name: 'WebSmsFile',
     setup() {
-        const state = useSmsState()
-        const form = reactive({ checked: [] as number[] })
-        const readyCount = computed(() => state.files.filter(item => item.status === 'ready').reduce((sum, item) => sum + item.count, 0))
+        const poll = usePagePoll()
+        const page = ref(1)
+        const size = ref(20)
+        const total = ref(0)
+        const list = ref<Omix[]>([])
+        const select = ref<Omix[]>([])
+        const initialize = ref(true)
+        const loading = ref(false)
+        const failed = ref(false)
+        const summary = ref<ReturnType<typeof normalizeFileSummary> | null>(null)
+        const summaryFailed = ref(false)
+        const uploadError = ref('')
+        const uploading = ref(false)
+        const drawer = ref(false)
+        const current = ref<Omix | null>(null)
+        const detailLoading = ref(false)
+        const detailFailed = ref(false)
+        const samples = ref<Omix[]>([])
+        let sizeChanging = false
 
-        async function onFile(options: { file: { file?: File | null; name: string }; onFinish: () => void }) {
-            const file = options.file.file
-            if (!file) return options.onFinish()
-            if (file.size > 20 * 1024 * 1024) {
-                options.onFinish()
-                return fetchNotifyService({ type: 'warning', title: '单文件最大 20MB' })
+        function countText(value: unknown, failedCard = false) {
+            if (failedCard) return '—'
+            return formatCount(value ?? 0)
+        }
+
+        async function fetchSummary() {
+            try {
+                const { data } = await Service.httpBaseSmsSummaryMineFile()
+                summary.value = normalizeFileSummary(data)
+                summaryFailed.value = false
+            } catch {
+                summary.value = null
+                summaryFailed.value = true
             }
-            const content = await file.text().catch(() => '')
-            const phones = countPhones(content)
-            state.files.unshift({
-                keyId: nextKey(state),
-                name: file.name,
-                count: phones.length,
-                uploadTime: formatNow(),
-                status: phones.length ? 'ready' : 'error',
-                message: phones.length ? undefined : '未识别到有效手机号'
+        }
+
+        async function fetchList(silent = false) {
+            if (!silent) loading.value = true
+            try {
+                const { data } = await Service.httpBaseSmsColumnMineFile({ page: page.value, size: size.value })
+                const pageData = readPage(data)
+                const next = pageData.list.map(normalizeFileRow)
+                if (silent) {
+                    const selected = new Set(select.value.map(item => item.keyId))
+                    select.value = next.filter(item => selected.has(item.keyId))
+                } else {
+                    select.value = []
+                }
+                list.value = next
+                total.value = pageData.total
+                failed.value = false
+            } catch {
+                if (!silent) {
+                    failed.value = true
+                    list.value = []
+                    total.value = 0
+                    select.value = []
+                }
+            } finally {
+                loading.value = false
+                initialize.value = false
+            }
+        }
+
+        async function refresh(silent = false) {
+            await Promise.all([fetchList(silent), fetchSummary()])
+            poll.sync(
+                list.value.some(item => item.status === 'parsing'),
+                () => refresh(true)
+            )
+        }
+
+        async function openDetail(row: Omix) {
+            current.value = row
+            samples.value = []
+            detailFailed.value = false
+            drawer.value = true
+            detailLoading.value = true
+            try {
+                const { data } = await Service.httpBaseSmsResolveMineFile({ keyId: row.keyId })
+                const detail = normalizeFileRow({ ...row, ...(data ?? {}) })
+                current.value = detail
+                const rawSamples = data?.invalidSamples ?? data?.samples ?? data?.errors ?? []
+                samples.value = Array.isArray(rawSamples) ? rawSamples : []
+            } catch {
+                detailFailed.value = true
+            } finally {
+                detailLoading.value = false
+            }
+        }
+
+        async function removeFiles(rows: Omix[]) {
+            const ids = rows.map(item => item.keyId).filter(Boolean)
+            if (!ids.length) return
+            return fetchDialogService({
+                title: '删除号码文件',
+                type: 'error',
+                positiveType: 'error',
+                cancel: '删除',
+                submit: '取消',
+                content: '删除后不能再用于新的发送。已经创建的任务不受影响。',
+                async onSubmit(done: Function) {
+                    await done({ loading: true })
+                    try {
+                        await Service.httpBaseSmsDeleteMineFile({ keyIds: ids, keyId: ids.length === 1 ? ids[0] : undefined })
+                        await done({ visible: false })
+                        await fetchNotifyService({ title: '已删除号码文件' })
+                        page.value = 1
+                        return refresh()
+                    } catch (error) {
+                        await done({ visible: false })
+                        return fetchNotifyService({ type: 'error', title: readErrorMessage(error, '删除失败') })
+                    }
+                }
             })
-            options.onFinish()
-            return fetchNotifyService({
-                type: phones.length ? 'success' : 'warning',
-                title: phones.length ? `已识别 ${phones.length} 个号码` : '文件未通过校验'
-            })
         }
 
-        function downloadTemplate() {
-            const blob = new Blob(['phone\n13800138000\n13912345678\n'], { type: 'text/csv;charset=utf-8' })
-            const link = document.createElement('a')
-            link.href = URL.createObjectURL(blob)
-            link.download = '号码文件模板.csv'
-            link.click()
-            URL.revokeObjectURL(link.href)
+        async function onUpload(options: Omix) {
+            const file = options.file?.file as File | null
+            options.onFinish?.()
+            if (!file) return
+            const message = validateNumberFile(file)
+            if (message) {
+                uploadError.value = message
+                return fetchNotifyService({ type: 'error', title: message })
+            }
+            uploading.value = true
+            uploadError.value = ''
+            try {
+                await Service.httpBaseSmsUploadMineFile(file)
+                await fetchNotifyService({ title: '文件已上传，正在解析' })
+                page.value = 1
+                return refresh()
+            } catch (error) {
+                uploadError.value = readErrorMessage(error, '上传失败，文件未入库。')
+                return fetchNotifyService({ type: 'error', title: uploadError.value })
+            } finally {
+                uploading.value = false
+            }
         }
 
-        function removeChecked() {
-            state.files = state.files.filter(item => !form.checked.includes(item.keyId))
-            form.checked = []
-            return fetchNotifyService({ type: 'success', title: '已删除选中文件' })
-        }
+        onMounted(() => refresh())
 
-        function toggle(keyId: number, checked: boolean) {
-            form.checked = checked ? [...form.checked, keyId] : form.checked.filter(item => item !== keyId)
+        const columns = [
+            { title: '文件名', key: 'fileName', minWidth: 220 },
+            { title: '有效号码', key: 'validCount', minWidth: 110 },
+            { title: '无效', key: 'invalidCount', minWidth: 90 },
+            { title: '重复', key: 'duplicateCount', minWidth: 90 },
+            { title: '上传时间', key: 'uploadTime', minWidth: 170 },
+            { title: '状态', key: 'status', minWidth: 160 }
+        ]
+
+        function countCell(value: unknown) {
+            return value === null || value === undefined || value === '' ? '—' : formatCount(value)
         }
 
         return () => (
-            <common-base-element class="flex flex-col flex-1 gap-14 p-20 overflow-auto">
-                <common-base-element class="p-inline-20 p-block-20 flex items-center justify-between gap-16" is-white>
-                    <common-base-header
-                        title="号码文件"
-                        document="上传批量发送号码包。系统会去重并校验 11 位手机号，单文件最大 20MB、50 万个号码。"
-                    ></common-base-header>
-                    <common-base-button onClick={downloadTemplate}>下载标准模板</common-base-button>
-                </common-base-element>
-
-                <div class="grid grid-cols-3 gap-14 max-[960px]:grid-cols-1">
-                    <common-base-element class="p-16 flex flex-col gap-6" is-white is-border>
-                        <n-text depth={3}>文件数</n-text>
-                        <n-text class="text-24 font-600">{state.files.length}</n-text>
-                    </common-base-element>
-                    <common-base-element class="p-16 flex flex-col gap-6" is-white is-border>
-                        <n-text depth={3}>可用号码</n-text>
-                        <n-text class="text-24 font-600">{readyCount.value.toLocaleString()}</n-text>
-                    </common-base-element>
-                    <common-base-element class="p-16 flex flex-col gap-6" is-white is-border>
-                        <n-text depth={3}>待处理</n-text>
-                        <n-text class="text-24 font-600">{state.files.filter(item => item.status !== 'ready').length}</n-text>
-                    </common-base-element>
-                </div>
-
-                <n-upload accept=".csv,.txt,.xlsx" show-file-list={false} custom-request={onFile}>
-                    <common-base-element
-                        class="flex items-center gap-14 p-inline-20 p-block-20 cursor-pointer"
-                        is-white
-                        is-border
-                    >
-                        <common-base-alert-wrapper class="p-10" type="info">
-                            <n-icon size={24} color="var(--n-icon-color)">
-                                {h(FolderMoveTo)}
-                            </n-icon>
-                        </common-base-alert-wrapper>
-                        <div class="flex flex-col gap-4">
-                            <n-text depth={1}>将号码文件拖到这里，或点击选择文件</n-text>
-                            <n-text depth={3}>支持 CSV、TXT、XLSX。表头使用 phone，每行一个号码。</n-text>
+            <common-base-element class="sms-page">
+                <common-database-search title="号码文件" document={FILE_DOC} function={['abstract']}>
+                    <common-database-search-function abstract>
+                        <common-base-button onClick={downloadNumberTemplate}>下载标准模板</common-base-button>
+                    </common-database-search-function>
+                </common-database-search>
+                <common-base-scrollbar class="flex-1">
+                    <div class="flex flex-col gap-14 p-20">
+                        <div class="grid gap-14 grid-cols-1 min-[1100px]:grid-cols-3">
+                            {[
+                                ['文件数', summary.value ? summary.value.fileCount : summaryFailed.value ? null : total.value],
+                                ['可用号码', summary.value?.availableCount],
+                                ['待处理', summary.value?.pendingCount]
+                            ].map(([label, value]) => (
+                                <common-base-element is-white is-border class="p-inline-16 p-block-14">
+                                    <n-text depth={3}>{label}</n-text>
+                                    <div class="text-24 line-height-32 m-bs-4">
+                                        {initialize.value || summaryFailed.value ? '—' : countText(value)}
+                                    </div>
+                                </common-base-element>
+                            ))}
                         </div>
-                    </common-base-element>
-                </n-upload>
-
-                <common-base-element class="flex flex-col" is-white is-border>
-                    <div
-                        class="flex items-center justify-between gap-12 p-inline-16 p-block-12"
-                        style={{ borderBottom: '1px solid var(--divider-color)' }}
-                    >
-                        <n-text depth={3}>已选 {form.checked.length} 个文件</n-text>
-                        <common-base-button type="error" secondary disabled={!form.checked.length} onClick={removeChecked}>
-                            批量删除
-                        </common-base-button>
-                    </div>
-                    {state.files.length ? (
-                        state.files.map(item => (
-                            <div
-                                class="grid grid-cols-[28px_36px_minmax(0,1.4fr)_120px_168px_120px_72px] gap-12 items-center p-inline-16 p-block-12 max-[1100px]:grid-cols-[28px_36px_minmax(0,1fr)_72px]"
-                                key={item.keyId}
-                                style={{ borderBottom: '1px solid var(--divider-color)' }}
-                            >
-                                <n-checkbox
-                                    checked={form.checked.includes(item.keyId)}
-                                    onUpdate:checked={(checked: boolean) => toggle(item.keyId, checked)}
-                                ></n-checkbox>
-                                <common-base-alert-wrapper class="p-6" type={item.status === 'error' ? 'error' : 'info'}>
-                                    <n-icon size={16} color="var(--n-icon-color)">
-                                        {h(DocumentBlank)}
-                                    </n-icon>
-                                </common-base-alert-wrapper>
-                                <div class="flex flex-col min-w-0">
-                                    <n-ellipsis tooltip={false}>
-                                        <n-text depth={1}>{item.name}</n-text>
-                                    </n-ellipsis>
-                                    <n-text depth={3}>{item.count.toLocaleString()} 个号码</n-text>
+                        <n-upload
+                            accept=".csv,.txt,.xlsx"
+                            multiple
+                            show-file-list={false}
+                            disabled={uploading.value}
+                            custom-request={onUpload}
+                        >
+                            <n-upload-dragger>
+                                <div class="flex items-center gap-12 text-left">
+                                    <div class="w-40 h-40 flex items-center justify-center rounded-3 bg-[var(--primary-color-suppl)]">
+                                        <n-text type="primary" class="text-18">
+                                            ↑
+                                        </n-text>
+                                    </div>
+                                    <div class="flex flex-col gap-4">
+                                        <n-text depth={1}>{uploading.value ? '正在上传…' : '将号码文件拖到这里，或点击选择文件'}</n-text>
+                                        <n-text depth={3}>
+                                            CSV、TXT、XLSX · 20MB · 50 万行 · 列：国家区号、号码 · 区号不含加号，留空按 86
+                                        </n-text>
+                                        {uploadError.value ? <n-text type="error">{uploadError.value}</n-text> : null}
+                                    </div>
                                 </div>
-                                <n-text class="max-[1100px]:hidden" depth={2}>
-                                    {item.count.toLocaleString()}
+                            </n-upload-dragger>
+                        </n-upload>
+                        {initialize.value || (!failed.value && list.value.length) ? (
+                            <common-database-table
+                                class="min-h-320"
+                                flex-height={false}
+                                show-select
+                                show-command
+                                page={page.value}
+                                size={size.value}
+                                total={total.value}
+                                loading={loading.value}
+                                initialize={initialize.value}
+                                data={list.value}
+                                select={select.value}
+                                columns={columns}
+                                onUpdate:page={(value: number) => {
+                                    page.value = value
+                                    if (!sizeChanging) fetchList()
+                                }}
+                                onUpdate:size={(value: number) => {
+                                    sizeChanging = true
+                                    size.value = value
+                                    page.value = 1
+                                    sizeChanging = false
+                                    fetchList()
+                                }}
+                                onUpdate:select={(rows: Omix[]) => (select.value = rows)}
+                                v-slots={{
+                                    default: () => (
+                                        <div class="flex items-center gap-12 p-inline-14 p-block-12 border-b border-[var(--divider-color)]">
+                                            <n-text depth={3}>已选 {select.value.length} 个</n-text>
+                                            <div class="flex-1"></div>
+                                            <common-base-button
+                                                type="error"
+                                                secondary
+                                                disabled={!select.value.length}
+                                                onClick={() => removeFiles(select.value)}
+                                            >
+                                                批量删除
+                                            </common-base-button>
+                                        </div>
+                                    ),
+                                    col_fileName: (row: Omix) => (
+                                        <div class="flex flex-col">
+                                            <n-button text type="primary" onClick={() => openDetail(row)}>
+                                                {row.fileName}
+                                            </n-button>
+                                            {row.status === 'parsing' ? <n-text depth={3}>正在解析，完成后才能用于发送</n-text> : null}
+                                        </div>
+                                    ),
+                                    col_validCount: (row: Omix) => countCell(row.validCount),
+                                    col_invalidCount: (row: Omix) => countCell(row.invalidCount),
+                                    col_duplicateCount: (row: Omix) => countCell(row.duplicateCount),
+                                    col_status: (row: Omix) => (
+                                        <div class="flex flex-col gap-4">
+                                            <common-base-chunk
+                                                value={row.status}
+                                                items={[
+                                                    { value: 'parsing', label: '解析中', type: 'warning' },
+                                                    { value: 'ready', label: '校验完成', type: 'success' },
+                                                    { value: 'error', label: '格式错误', type: 'error' }
+                                                ]}
+                                            ></common-base-chunk>
+                                            {row.message ? <n-text type="error">{row.message}</n-text> : null}
+                                        </div>
+                                    ),
+                                    col_command: (row: Omix) => (
+                                        <common-base-button text type="error" onClick={() => removeFiles([row])}>
+                                            删除
+                                        </common-base-button>
+                                    )
+                                }}
+                            ></common-database-table>
+                        ) : failed.value ? (
+                            <common-base-element is-white is-border class="min-h-180 flex flex-col items-center justify-center gap-6 p-20">
+                                <n-text class="text-16">号码文件加载失败</n-text>
+                                <common-base-button onClick={() => refresh()}>重新加载</common-base-button>
+                            </common-base-element>
+                        ) : (
+                            <common-base-element
+                                is-white
+                                is-border
+                                class="min-h-180 flex flex-col items-center justify-center gap-6 p-20 text-center"
+                            >
+                                <n-text class="text-16">还没有号码文件。</n-text>
+                                <n-text depth={3}>先下载标准模板，填入国家区号和号码后再上传。</n-text>
+                                <common-base-button onClick={downloadNumberTemplate}>下载标准模板</common-base-button>
+                            </common-base-element>
+                        )}
+                    </div>
+                </common-base-scrollbar>
+                <n-drawer show={drawer.value} width={420} onUpdate:show={(value: boolean) => (drawer.value = value)}>
+                    <n-drawer-content title={current.value?.fileName || '号码文件'} native-scrollbar={false}>
+                        {detailLoading.value ? <n-skeleton text repeat={6}></n-skeleton> : null}
+                        {detailFailed.value ? <n-text type="error">号码文件详情加载失败</n-text> : null}
+                        {current.value ? (
+                            <div class="flex flex-col gap-10">
+                                <common-base-columns-wrapper label="状态" label-class="w-5em m-ie-10">
+                                    <common-base-chunk
+                                        value={current.value.status}
+                                        items={[
+                                            { value: 'parsing', label: '解析中', type: 'warning' },
+                                            { value: 'ready', label: '校验完成', type: 'success' },
+                                            { value: 'error', label: '格式错误', type: 'error' }
+                                        ]}
+                                    ></common-base-chunk>
+                                </common-base-columns-wrapper>
+                                <common-base-columns-wrapper label="有效" label-class="w-5em m-ie-10">
+                                    {countCell(current.value.validCount)}
+                                </common-base-columns-wrapper>
+                                <common-base-columns-wrapper label="无效" label-class="w-5em m-ie-10">
+                                    {countCell(current.value.invalidCount)}
+                                </common-base-columns-wrapper>
+                                <common-base-columns-wrapper label="重复" label-class="w-5em m-ie-10">
+                                    {countCell(current.value.duplicateCount)}
+                                </common-base-columns-wrapper>
+                                <common-base-columns-wrapper label="上传时间" label-class="w-5em m-ie-10">
+                                    {current.value.uploadTime}
+                                </common-base-columns-wrapper>
+                                {current.value.message ? <n-text type="error">{current.value.message}</n-text> : null}
+                                <n-text class="m-bs-8" depth={1}>
+                                    无效样例
                                 </n-text>
-                                <n-text class="max-[1100px]:hidden" depth={3}>
-                                    {item.uploadTime}
-                                </n-text>
-                                <common-base-chunk class="max-[1100px]:hidden" value={item.status} items={statusOptions}>
-                                    {item.message || statusOptions.find(option => option.value === item.status)?.label}
-                                </common-base-chunk>
-                                <n-button
-                                    text
-                                    type="error"
-                                    onClick={() => {
-                                        state.files = state.files.filter(file => file.keyId !== item.keyId)
-                                    }}
-                                >
-                                    删除
-                                </n-button>
+                                {samples.value.length ? (
+                                    samples.value.map((item, index) => (
+                                        <div class="flex flex-col gap-2 p-block-8 border-t border-[var(--divider-color)]" key={index}>
+                                            <n-text depth={3}>第 {item.row ?? item.line ?? item.rowNumber ?? '—'} 行</n-text>
+                                            <n-text>{item.raw ?? item.content ?? item.rawContent ?? '—'}</n-text>
+                                            <n-text type="error">{item.reason ?? item.message ?? '—'}</n-text>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <n-text depth={3}>没有无效样例。</n-text>
+                                )}
                             </div>
-                        ))
-                    ) : (
-                        <div class="flex flex-col items-center justify-center gap-6 min-h-180">
-                            <n-text depth={1}>还没有号码文件</n-text>
-                            <n-text depth={3}>先下载标准模板，填入手机号后再上传。</n-text>
-                        </div>
-                    )}
-                </common-base-element>
+                        ) : null}
+                    </n-drawer-content>
+                </n-drawer>
             </common-base-element>
         )
     }
