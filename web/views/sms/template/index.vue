@@ -100,30 +100,40 @@ export default defineComponent({
                                         <n-ellipsis tooltip={false}>{item.templateName ?? '-'}</n-ellipsis>
                                     </n-h1>
                                     <common-base-chunk value={item.type} items={chunkOptions.value.typeOptions}></common-base-chunk>
-                                    <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
+                                </div>
+                                <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 overflow-hidden">
+                                    <common-base-columns-wrapper label-class="w-3.4em m-ie-10" label="模板ID">
+                                        <n-ellipsis tooltip={false}>{item.templateId ?? '-'}</n-ellipsis>
+                                    </common-base-columns-wrapper>
+                                    <common-base-columns-wrapper label-class="w-3.4em m-ie-10" label="应用ID">
+                                        <n-ellipsis tooltip={false}>{item.appKeyId ?? '-'}</n-ellipsis>
+                                    </common-base-columns-wrapper>
                                 </div>
                                 <common-tinymce-wash-render
                                     content={item.htmlContent}
                                     class="p-inline-14 p-be-14 overflow-hidden"
                                     onClick={() => fetchUpdateSmsTemplate(item)}
                                 ></common-tinymce-wash-render>
-                                <div class="flex gap-x-14 items-center justify-end p-inline-14 p-be-14 overflow-hidden">
-                                    <common-base-button
-                                        text
-                                        icon={Edit}
-                                        icon-size={24}
-                                        type="primary"
-                                        title="编辑"
-                                        onClick={() => fetchUpdateSmsTemplate(item)}
-                                    ></common-base-button>
-                                    <common-base-button
-                                        text
-                                        icon={Delete}
-                                        icon-size={24}
-                                        type="error"
-                                        title="删除"
-                                        onClick={() => fetchUpdateSmsTemplate(item)}
-                                    ></common-base-button>
+                                <div class="flex gap-x-14 items-center justify-between p-inline-14 p-be-14">
+                                    <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
+                                    <div class="flex items-center gap-x-14">
+                                        <common-base-button
+                                            text
+                                            icon={Edit}
+                                            icon-size={24}
+                                            type="primary"
+                                            title="编辑"
+                                            onClick={() => fetchUpdateSmsTemplate(item)}
+                                        ></common-base-button>
+                                        <common-base-button
+                                            text
+                                            icon={Delete}
+                                            icon-size={24}
+                                            type="error"
+                                            title="删除"
+                                            onClick={() => fetchUpdateSmsTemplate(item)}
+                                        ></common-base-button>
+                                    </div>
                                 </div>
                             </common-base-element>
                         ))}
