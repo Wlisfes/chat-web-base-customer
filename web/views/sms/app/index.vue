@@ -1,5 +1,6 @@
 <script lang="tsx">
 import { defineComponent, h } from 'vue'
+import { useRouter } from 'vue-router'
 import { useChunkService, useColumnService } from '@/hooks'
 import { Chat, Settings } from '@vicons/carbon'
 import { useGlobal, useStore } from '@/store'
@@ -8,6 +9,7 @@ import * as Service from '@/api'
 export default defineComponent({
     name: 'WebSmsApp',
     setup() {
+        const router = useRouter()
         const { faseUser } = useStore(useGlobal)
         const { chunkOptions } = useChunkService(() => Service.httpBaseSmsAppEnums(), {
             immediate: true
@@ -79,7 +81,11 @@ export default defineComponent({
                                     style={{ transition: 'border-color 0.3s var(--n-bezier)', borderTop: '1px solid var(--divider-color)' }}
                                 >
                                     <common-base-button class="p-inline-6" secondary icon-size={20} icon={Settings}></common-base-button>
-                                    <common-base-button type="primary" tertiary>
+                                    <common-base-button
+                                        type="primary"
+                                        tertiary
+                                        onClick={() => router.push({ path: '/web/sms/send', query: { appKeyId: String(item.keyId) } })}
+                                    >
                                         发送短信
                                     </common-base-button>
                                 </div>

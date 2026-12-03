@@ -1,173 +1,301 @@
 <script lang="tsx">
-import { computed, defineComponent, ref } from 'vue'
-import { SMS_TYPE_OPTIONS, useSmsState } from '@/views/sms/sms.data'
+import { defineComponent, onMounted, ref } from 'vue'
+import { moment } from '@/utils'
+import { formatCount, formatDeliveryRate, formatRatio, normalizeStat, readErrorMessage } from '@/components/sms/sms-phase1'
+import * as Service from '@/api'
 
-const ranges = {
-    '1d': { label: '今日', total: '128,450', delta: '较昨日 +12.4%', bars: [42, 56, 48, 62, 58, 71, 80] },
-    '7d': { label: '近 7 天', total: '814,290', delta: '环比 +8.6%', bars: [92, 104, 98, 121, 116, 128, 134] },
-    '30d': { label: '近 30 天', total: '3,246,180', delta: '环比 +5.1%', bars: [70, 82, 76, 96, 110, 104, 128] }
-}
-
-const failures = [
-    ['空号或停机', 'DELIVRD_EMPTY', 2140, 43.8],
-    ['运营商频控', 'RATE_LIMIT', 1120, 22.9],
-    ['退订黑名单', 'BLACKLIST', 840, 17.2],
-    ['关机或不在服务区', 'TIMEOUT', 512, 10.5],
-    ['签名格式异常', 'SIGN_INVALID', 274, 5.6]
-]
+const STAT_DOC = '按当前账号汇总。数字来自所选时间范围，不使用示例数据。'
 
 export default defineComponent({
     name: 'WebSmsStat',
     setup() {
-        const state = useSmsState()
-        const range = ref<keyof typeof ranges>('7d')
-        const current = computed(() => ranges[range.value])
-        const typeCounts = computed(() =>
-            SMS_TYPE_OPTIONS.map((item, index) => ({
-                ...item,
-                count: [412, 286, 116][index]
-            }))
-        )
-        const maxType = computed(() => Math.max(...typeCounts.value.map(item => item.count)))
-        const appRows = computed(() =>
-            state.apps
-                .filter(item => item.status === 'enabled')
-                .slice(0, 5)
-                .map(item => ({ name: item.name, count: item.todayCount }))
-        )
-        const maxApp = computed(() => Math.max(...appRows.value.map(item => item.count), 1))
+        const range = ref<'today' | '7d' | '30d' | 'custom'>('7d')
+        const startTime = ref('')
+        const endTime = ref('')
+        const customStart = ref<string | null>(null)
+        const customEnd = ref<string | null>(null)
+        const timeError = ref('')
+        const loading = ref(true)
+        const failed = ref(false)
+        const ready = ref(false)
+        const stat = ref<ReturnType<typeof normalizeStat> | null>(null)
 
-        return () => (
-            <common-base-element class="flex flex-col flex-1 gap-14 p-20 overflow-auto">
-                <common-base-element class="p-inline-20 p-block-20 flex items-center justify-between gap-16" is-white>
-                    <common-base-header title="发送统计" document="对照送达率、模板类型和失败原因，定位通道与文案问题。"></common-base-header>
-                    <n-radio-group v-model:value={range.value}>
-                        <n-radio-button value="1d">今日</n-radio-button>
-                        <n-radio-button value="7d">近 7 天</n-radio-button>
-                        <n-radio-button value="30d">近 30 天</n-radio-button>
-                    </n-radio-group>
-                </common-base-element>
+        function bounds(kind: 'today' | '7d' | '30d') {
+            const end = moment().endOf('day')
+            const start =
+                kind === 'today'
+                    ? moment().startOf('day')
+                    : moment()
+                          .subtract(kind === '7d' ? 6 : 29, 'day')
+                          .startOf('day')
+            return { startTime: start.format('YYYY-MM-DD HH:mm:ss'), endTime: end.format('YYYY-MM-DD HH:mm:ss') }
+        }
 
-                <div class="grid grid-cols-4 gap-14 max-[1100px]:grid-cols-2 max-[720px]:grid-cols-1">
-                    {[
-                        ['发送总量', current.value.total, current.value.delta],
-                        ['平均送达率', '99.42%', '失败 4,886 条'],
-                        ['计费条数', '846,120', '含长短信拆分'],
-                        ['活跃应用', String(state.apps.filter(item => item.status === 'enabled').length), '停用应用不计入']
-                    ].map(item => (
-                        <common-base-element class="flex flex-col gap-6 p-16" is-white is-border key={item[0]}>
-                            <n-text depth={3}>{item[0]}</n-text>
-                            <n-text class="text-26 font-600" depth={1}>
-                                {item[1]}
-                            </n-text>
-                            <n-text depth={3}>{item[2]}</n-text>
-                        </common-base-element>
-                    ))}
-                </div>
+        async function fetchStat(nextStart: string, nextEnd: string) {
+            loading.value = true
+            failed.value = false
+            ready.value = false
+            stat.value = null
+            timeError.value = ''
+            startTime.value = nextStart
+            endTime.value = nextEnd
+            try {
+                const { data } = await Service.httpBaseSmsSummaryMineStat({ startTime: nextStart, endTime: nextEnd })
+                stat.value = normalizeStat(data)
+                ready.value = true
+            } catch (error) {
+                failed.value = true
+                stat.value = null
+                readErrorMessage(error)
+            } finally {
+                loading.value = false
+            }
+        }
 
-                <common-base-element class="flex flex-col gap-16 p-inline-20 p-block-20" is-white is-border>
-                    <div class="flex items-end justify-between gap-12">
-                        <div class="flex flex-col gap-4">
-                            <n-text class="text-16" depth={1}>
-                                {current.value.label}发送量
-                            </n-text>
-                            <n-text depth={3}>
-                                总计 {current.value.total} 条 · {current.value.delta}
-                            </n-text>
+        function choose(kind: 'today' | '7d' | '30d' | 'custom') {
+            range.value = kind
+            if (kind === 'custom') {
+                loading.value = false
+                failed.value = false
+                ready.value = false
+                stat.value = null
+                if (customStart.value && customEnd.value) applyCustom()
+                return
+            }
+            const next = bounds(kind)
+            return fetchStat(next.startTime, next.endTime)
+        }
+
+        function applyCustom() {
+            if (!customStart.value || !customEnd.value) return
+            if (moment(customStart.value).isAfter(moment(customEnd.value))) {
+                timeError.value = '开始时间不能晚于结束时间'
+                ready.value = false
+                stat.value = null
+                failed.value = false
+                return
+            }
+            return fetchStat(customStart.value, customEnd.value)
+        }
+
+        onMounted(() => choose('7d'))
+
+        function bar(value: number, max: number) {
+            if (!max) return 0
+            return Math.min(100, (value / max) * 100)
+        }
+
+        return () => {
+            const data = stat.value
+            const empty = ready.value && data && data.submitted === 0
+            const rate = data ? formatDeliveryRate(data.submitted, data.delivered, data.deliveryRate) : '—'
+            const maxApp = Math.max(0, ...(data?.apps.map(item => item.submitted) ?? [0]))
+            const maxType = Math.max(0, ...(data?.types.map(item => item.count) ?? [0]))
+            const maxFail = Math.max(0, ...(data?.failures.map(item => item.count) ?? [0]))
+            const cards = [
+                ['提交', data ? formatCount(data.submitted) : '—'],
+                ['成功', data ? formatCount(data.success) : '—'],
+                ['失败', data ? formatCount(data.failed) : '—'],
+                ['送达率', data ? rate : '—']
+            ]
+            return (
+                <common-base-element class="sms-page">
+                    <common-base-header class="p-inline-20 p-block-16 justify-between" title="发送统计" document={STAT_DOC}>
+                        <div class="flex flex-col items-end gap-8">
+                            <n-radio-group value={range.value} size="small" onUpdate:value={choose}>
+                                <n-radio-button value="today">今日</n-radio-button>
+                                <n-radio-button value="7d">近 7 天</n-radio-button>
+                                <n-radio-button value="30d">近 30 天</n-radio-button>
+                                <n-radio-button value="custom">自定义</n-radio-button>
+                            </n-radio-group>
+                            {range.value === 'custom' ? (
+                                <div class="flex flex-col gap-4 w-320">
+                                    <form-base-date-picker
+                                        type="datetimerange"
+                                        start-time={customStart.value}
+                                        end-time={customEnd.value}
+                                        onUpdate:startTime={(value: string | null) => {
+                                            customStart.value = value
+                                            applyCustom()
+                                        }}
+                                        onUpdate:endTime={(value: string | null) => {
+                                            customEnd.value = value
+                                            applyCustom()
+                                        }}
+                                    ></form-base-date-picker>
+                                    {timeError.value ? <n-text type="error">{timeError.value}</n-text> : null}
+                                </div>
+                            ) : null}
                         </div>
-                        <common-base-chunk type="success">到达率稳定</common-base-chunk>
-                    </div>
-                    <div class="flex items-end gap-12 h-180">
-                        {current.value.bars.map((value, index) => (
-                            <div class="flex flex-1 flex-col items-center justify-end gap-8" key={index}>
-                                <i class="w-full max-w-36 rounded-t-3 bg-[var(--primary-color)]" style={{ height: value + 'px' }}></i>
-                                <n-text depth={3}>{range.value === '30d' ? `W${index + 1}` : `11-${15 + index}`}</n-text>
+                    </common-base-header>
+                    <common-base-scrollbar class="flex-1">
+                        <div class="flex flex-col gap-14 p-inline-20 p-be-20">
+                            <div class="grid gap-14 grid-cols-2 min-[1100px]:grid-cols-4">
+                                {cards.map(([label, value]) => (
+                                    <common-base-element is-white is-border class="p-inline-16 p-block-14" key={label}>
+                                        <n-text depth={3}>{label}</n-text>
+                                        <div class="text-24 line-height-32 m-bs-4">
+                                            {loading.value ? (
+                                                <n-skeleton text width="40%"></n-skeleton>
+                                            ) : empty && label === '送达率' ? (
+                                                '—'
+                                            ) : (
+                                                value
+                                            )}
+                                        </div>
+                                    </common-base-element>
+                                ))}
                             </div>
-                        ))}
-                    </div>
-                </common-base-element>
-
-                <div class="grid grid-cols-3 gap-14 max-[1100px]:grid-cols-1">
-                    <common-base-element class="flex flex-col gap-12 p-16" is-white is-border>
-                        <n-text class="text-16" depth={1}>
-                            送达构成
-                        </n-text>
-                        <n-text class="text-32 font-600" type="primary">
-                            99.4%
-                        </n-text>
-                        <n-progress type="line" percentage={99.4} show-indicator={false} height={8}></n-progress>
-                        <common-base-columns-wrapper label-class="w-5em m-ie-10" label="发送成功">
-                            809,404
-                        </common-base-columns-wrapper>
-                        <common-base-columns-wrapper label-class="w-5em m-ie-10" label="发送失败">
-                            4,886
-                        </common-base-columns-wrapper>
-                    </common-base-element>
-                    <common-base-element class="flex flex-col gap-12 p-16" is-white is-border>
-                        <n-text class="text-16" depth={1}>
-                            模板类型
-                        </n-text>
-                        {typeCounts.value.map(item => (
-                            <div class="flex flex-col gap-6" key={item.value}>
-                                <div class="flex items-center justify-between">
-                                    <n-text depth={2}>{item.label}</n-text>
-                                    <n-text depth={3}>{item.count}k</n-text>
+                            {range.value === 'custom' && !ready.value && !loading.value && !failed.value ? (
+                                <common-base-element is-white is-border class="min-h-140 flex items-center justify-center p-16">
+                                    <n-text depth={3}>{timeError.value || '请选择开始和结束时间。'}</n-text>
+                                </common-base-element>
+                            ) : failed.value ? (
+                                <common-base-element
+                                    is-white
+                                    is-border
+                                    class="min-h-180 flex flex-col items-center justify-center gap-6 p-20"
+                                >
+                                    <n-text class="text-16">发送统计加载失败</n-text>
+                                    <common-base-button onClick={() => fetchStat(startTime.value, endTime.value)}>
+                                        重新加载
+                                    </common-base-button>
+                                </common-base-element>
+                            ) : loading.value ? (
+                                <div class="sms-stat-grid">
+                                    {['按应用', '按类型', '失败原因'].map(title => (
+                                        <common-base-element is-white is-border class="p-16" key={title}>
+                                            <n-text>{title}</n-text>
+                                            <n-skeleton text repeat={3} class="m-bs-12"></n-skeleton>
+                                        </common-base-element>
+                                    ))}
                                 </div>
-                                <i
-                                    class="h-6 rounded-3 bg-[var(--primary-color)]"
-                                    style={{ width: Math.max(8, (item.count / maxType.value) * 100) + '%' }}
-                                ></i>
-                            </div>
-                        ))}
-                    </common-base-element>
-                    <common-base-element class="flex flex-col gap-12 p-16" is-white is-border>
-                        <n-text class="text-16" depth={1}>
-                            应用今日发送
-                        </n-text>
-                        {appRows.value.map(item => (
-                            <div class="flex flex-col gap-6" key={item.name}>
-                                <div class="flex items-center justify-between gap-8">
-                                    <n-ellipsis tooltip={false}>
-                                        <n-text depth={2}>{item.name}</n-text>
-                                    </n-ellipsis>
-                                    <n-text depth={3}>{item.count.toLocaleString()}</n-text>
+                            ) : empty || !data ? (
+                                <div class="sms-stat-grid">
+                                    {['按应用', '按类型', '失败原因'].map(title => (
+                                        <common-base-element is-white is-border class="min-h-140 flex flex-col gap-8 p-16" key={title}>
+                                            <n-text>{title}</n-text>
+                                            <n-text depth={3}>这个时间范围内没有数据。</n-text>
+                                        </common-base-element>
+                                    ))}
                                 </div>
-                                <i
-                                    class="h-6 rounded-3 bg-[var(--primary-color)]"
-                                    style={{ width: Math.max(8, (item.count / maxApp.value) * 100) + '%' }}
-                                ></i>
-                            </div>
-                        ))}
-                    </common-base-element>
-                </div>
-
-                <common-base-element class="flex flex-col" is-white is-border>
-                    <div class="p-inline-16 p-block-14" style={{ borderBottom: '1px solid var(--divider-color)' }}>
-                        <n-text class="text-16" depth={1}>
-                            失败原因 Top 5
-                        </n-text>
-                    </div>
-                    {failures.map((item, index) => (
-                        <div
-                            class="grid grid-cols-[36px_minmax(0,1fr)_160px_88px] gap-12 items-center p-inline-16 p-block-12 max-[760px]:grid-cols-[36px_minmax(0,1fr)]"
-                            key={item[1]}
-                            style={{ borderBottom: '1px solid var(--divider-color)' }}
-                        >
-                            <n-text depth={3}>{String(index + 1).padStart(2, '0')}</n-text>
-                            <div class="flex flex-col gap-6 min-w-0">
-                                <div class="flex items-center justify-between gap-8">
-                                    <n-text depth={1}>{item[0]}</n-text>
-                                    <n-text depth={3}>{item[1]}</n-text>
+                            ) : (
+                                <div class="flex flex-col gap-14">
+                                    {data.daily.length ? (
+                                        <common-base-element is-white is-border class="p-16">
+                                            <n-text>提交趋势</n-text>
+                                            <div class="flex flex-col gap-10 m-bs-12">
+                                                {data.daily.map(item => (
+                                                    <div key={item.date}>
+                                                        <div class="flex justify-between">
+                                                            <n-text>{item.date}</n-text>
+                                                            <n-text depth={3}>{formatCount(item.submitted)}</n-text>
+                                                        </div>
+                                                        <n-progress
+                                                            class="m-bs-4"
+                                                            type="line"
+                                                            percentage={bar(
+                                                                item.submitted,
+                                                                Math.max(...data.daily.map(day => day.submitted))
+                                                            )}
+                                                            show-indicator={false}
+                                                            height={8}
+                                                        ></n-progress>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </common-base-element>
+                                    ) : null}
+                                    <div class="sms-stat-grid">
+                                        <common-base-element is-white is-border class="p-16">
+                                            <n-text>按应用</n-text>
+                                            {data.apps.length ? (
+                                                data.apps.map(item => (
+                                                    <div class="m-bs-12" key={item.name}>
+                                                        <div class="flex justify-between gap-8">
+                                                            <n-text>{item.name}</n-text>
+                                                            <n-text depth={3}>
+                                                                提交 {formatCount(item.submitted)} · 成功 {formatCount(item.success)} · 失败{' '}
+                                                                {formatCount(item.failed)}
+                                                            </n-text>
+                                                        </div>
+                                                        <n-progress
+                                                            class="m-bs-6"
+                                                            type="line"
+                                                            percentage={bar(item.submitted, maxApp)}
+                                                            show-indicator={false}
+                                                            height={8}
+                                                        ></n-progress>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <n-text class="m-bs-12" depth={3}>
+                                                    这个时间范围内没有数据。
+                                                </n-text>
+                                            )}
+                                        </common-base-element>
+                                        <common-base-element is-white is-border class="p-16">
+                                            <n-text>按类型</n-text>
+                                            {data.types.length ? (
+                                                data.types.map(item => (
+                                                    <div class="m-bs-12" key={item.label}>
+                                                        <div class="flex justify-between">
+                                                            <n-text>{item.label}</n-text>
+                                                            <n-text depth={3}>{formatCount(item.count)}</n-text>
+                                                        </div>
+                                                        <n-progress
+                                                            class="m-bs-6"
+                                                            type="line"
+                                                            percentage={bar(item.count, maxType)}
+                                                            show-indicator={false}
+                                                            height={8}
+                                                        ></n-progress>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <n-text class="m-bs-12" depth={3}>
+                                                    这个时间范围内没有数据。
+                                                </n-text>
+                                            )}
+                                        </common-base-element>
+                                        <common-base-element is-white is-border class="p-16">
+                                            <n-text>失败原因</n-text>
+                                            {data.failures.length ? (
+                                                data.failures.map(item => (
+                                                    <div class="m-bs-12" key={item.rank + item.statusCode}>
+                                                        <div class="flex justify-between gap-8">
+                                                            <n-text>
+                                                                {item.rank} {item.message}
+                                                            </n-text>
+                                                            <n-text depth={3}>
+                                                                {item.statusCode} · {formatCount(item.count)} ·{' '}
+                                                                {formatRatio(item.count, data.failed, item.ratio)}
+                                                            </n-text>
+                                                        </div>
+                                                        <n-progress
+                                                            class="m-bs-6"
+                                                            type="line"
+                                                            status="error"
+                                                            percentage={bar(item.count, maxFail)}
+                                                            show-indicator={false}
+                                                            height={8}
+                                                        ></n-progress>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <n-text class="m-bs-12" depth={3}>
+                                                    这个时间范围内没有数据。
+                                                </n-text>
+                                            )}
+                                        </common-base-element>
+                                    </div>
                                 </div>
-                                <i class="h-6 rounded-3 bg-[var(--error-color,#d03050)]" style={{ width: item[3] + '%' }}></i>
-                            </div>
-                            <n-text depth={2}>{Number(item[2]).toLocaleString()} 条</n-text>
-                            <n-text depth={3}>{item[3]}%</n-text>
+                            )}
                         </div>
-                    ))}
+                    </common-base-scrollbar>
                 </common-base-element>
-            </common-base-element>
-        )
+            )
+        }
     }
 })
 </script>
