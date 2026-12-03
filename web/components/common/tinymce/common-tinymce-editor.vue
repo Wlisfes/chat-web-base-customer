@@ -131,11 +131,9 @@ export default defineComponent({
                         color: var(--text-color, ${vars.value.textColor2});
                     }`,
                     `body {
-                        //margin: 0;
-                        // padding: 5px 10px 32px 8px !important;
                         box-sizing: border-box;
                         min-height: ${props.minHeight}px;
-                        caret-color: var(--caret-color, ${vars.value.primaryColor});
+                        color: var(--text-color, ${vars.value.textColor2});
                     }`,
                     `p {
                         margin: 0;
@@ -265,6 +263,7 @@ export default defineComponent({
 .common-base-tinymce__wrapper {
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius);
+    background-color: var(--input-color);
     transition:
         color 0.3s var(--n-bezier),
         border-color 0.3s var(--n-bezier),
@@ -276,13 +275,11 @@ export default defineComponent({
         border-radius: var(--border-radius);
     }
     :deep(.tox-edit-area__iframe) {
-        background-color: var(--input-color);
+        background-color: transparent;
     }
     &.is-disabled {
         cursor: not-allowed;
-        :deep(.tox-edit-area__iframe) {
-            background-color: var(--input-color-disabled);
-        }
+        background-color: var(--input-color-disabled);
     }
     &.is-status {
         border-color: var(--status-color);
