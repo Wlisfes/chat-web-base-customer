@@ -92,52 +92,54 @@ export default defineComponent({
                     </common-database-search-column>
                 </common-database-search>
                 <common-base-scrollbar>
-                    <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
-                        {state.dataSource.map((item: Omix) => (
-                            <common-base-element key={item.keyId} is-white is-border is-hover>
-                                <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
-                                    <n-h1 class="text-18 line-height-24 m-0! flex-1 overflow-hidden">
-                                        <n-ellipsis tooltip={false}>{item.templateName ?? '-'}</n-ellipsis>
-                                    </n-h1>
-                                    <common-base-chunk value={item.type} items={chunkOptions.value.typeOptions}></common-base-chunk>
-                                </div>
-                                <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 overflow-hidden">
-                                    <common-base-columns-wrapper label-class="w-3.4em m-ie-10" label="模板ID">
-                                        <n-ellipsis tooltip={false}>{item.templateId ?? '-'}</n-ellipsis>
-                                    </common-base-columns-wrapper>
-                                    <common-base-columns-wrapper label-class="w-3.4em m-ie-10" label="应用ID">
-                                        <n-ellipsis tooltip={false}>{item.appKeyId ?? '-'}</n-ellipsis>
-                                    </common-base-columns-wrapper>
-                                </div>
-                                <common-tinymce-wash-render
-                                    content={item.htmlContent}
-                                    class="p-inline-14 p-be-14 overflow-hidden"
-                                    onClick={() => fetchUpdateSmsTemplate(item)}
-                                ></common-tinymce-wash-render>
-                                <div class="flex gap-x-14 items-center justify-between p-inline-14 p-be-14">
-                                    <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
-                                    <div class="flex items-center gap-x-14">
-                                        <common-base-button
-                                            text
-                                            icon={Edit}
-                                            icon-size={24}
-                                            type="primary"
-                                            title="编辑"
-                                            onClick={() => fetchUpdateSmsTemplate(item)}
-                                        ></common-base-button>
-                                        <common-base-button
-                                            text
-                                            icon={Delete}
-                                            icon-size={24}
-                                            type="error"
-                                            title="删除"
-                                            onClick={() => fetchUpdateSmsTemplate(item)}
-                                        ></common-base-button>
+                    <sms-skeleton-template initialize={state.initialize}>
+                        <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
+                            {state.dataSource.map((item: Omix) => (
+                                <common-base-element key={item.keyId} is-white is-hover>
+                                    <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
+                                        <n-h1 class="text-18 line-height-24 m-0! flex-1 overflow-hidden">
+                                            <n-ellipsis tooltip={false}>{item.templateName ?? '-'}</n-ellipsis>
+                                        </n-h1>
+                                        <common-base-chunk value={item.type} items={chunkOptions.value.typeOptions}></common-base-chunk>
                                     </div>
-                                </div>
-                            </common-base-element>
-                        ))}
-                    </common-base-columns-template>
+                                    <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 overflow-hidden">
+                                        <common-base-columns-wrapper label-class="w-60 m-ie-10" label="应用ID">
+                                            <n-ellipsis tooltip={false}>{item.appKeyId ?? '-'}</n-ellipsis>
+                                        </common-base-columns-wrapper>
+                                        <common-base-columns-wrapper label-class="w-60 m-ie-10" label="模板ID">
+                                            <n-ellipsis tooltip={false}>{item.templateId ?? '-'}</n-ellipsis>
+                                        </common-base-columns-wrapper>
+                                    </div>
+                                    <common-tinymce-wash-render
+                                        content={item.htmlContent}
+                                        class="p-inline-14 p-be-14 overflow-hidden"
+                                        onClick={() => fetchUpdateSmsTemplate(item)}
+                                    ></common-tinymce-wash-render>
+                                    <div class="flex gap-x-14 items-center justify-between p-inline-14 p-be-14">
+                                        <common-base-chunk value={item.audit} items={chunkOptions.value.auditOptions}></common-base-chunk>
+                                        <div class="flex items-center gap-x-14">
+                                            <common-base-button
+                                                text
+                                                icon={Edit}
+                                                icon-size={24}
+                                                type="primary"
+                                                title="编辑"
+                                                onClick={() => fetchUpdateSmsTemplate(item)}
+                                            ></common-base-button>
+                                            <common-base-button
+                                                text
+                                                icon={Delete}
+                                                icon-size={24}
+                                                type="error"
+                                                title="删除"
+                                                onClick={() => fetchUpdateSmsTemplate(item)}
+                                            ></common-base-button>
+                                        </div>
+                                    </div>
+                                </common-base-element>
+                            ))}
+                        </common-base-columns-template>
+                    </sms-skeleton-template>
                 </common-base-scrollbar>
             </common-base-element>
         )
