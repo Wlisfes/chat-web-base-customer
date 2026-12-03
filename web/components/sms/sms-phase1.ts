@@ -397,8 +397,8 @@ export function formatDeliveryRate(submitted: number, delivered: number, rate: u
     if (!submitted) return '—'
     if (typeof rate === 'string' && rate.trim()) return rate.trim()
     if (typeof rate === 'number' && Number.isFinite(rate)) {
-        const percent = rate <= 1 ? rate * 100 : rate
-        return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(percent) + '%'
+        // 服务端 deliveryRate 已是 0 到 100 的百分数，不是 0 到 1 的比率。
+        return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(rate) + '%'
     }
     const percent = (delivered / submitted) * 100
     return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(percent) + '%'
@@ -411,8 +411,8 @@ export function isQuoteMissingMessage(message: string) {
 export function formatRatio(count: number, total: number, ratio: unknown) {
     if (typeof ratio === 'string' && ratio.trim()) return ratio.trim()
     if (typeof ratio === 'number' && Number.isFinite(ratio)) {
-        const percent = ratio <= 1 ? ratio * 100 : ratio
-        return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(percent) + '%'
+        // 服务端 ratio 已是 0 到 100 的百分数，不是 0 到 1 的比率。
+        return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(ratio) + '%'
     }
     if (!total) return '—'
     return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format((count / total) * 100) + '%'
