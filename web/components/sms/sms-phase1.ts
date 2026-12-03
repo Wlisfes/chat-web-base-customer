@@ -397,8 +397,8 @@ export function formatDeliveryRate(submitted: number, delivered: number, rate: u
     if (!submitted) return '—'
     if (typeof rate === 'string' && rate.trim()) return rate.trim()
     if (typeof rate === 'number' && Number.isFinite(rate)) {
-        const percent = rate <= 1 ? rate * 100 : rate
-        return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(percent) + '%'
+        // 服务端 deliveryRate 已是 0 到 100 的百分数，不是 0 到 1 的比率。
+        return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(rate) + '%'
     }
     const percent = (delivered / submitted) * 100
     return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(percent) + '%'
