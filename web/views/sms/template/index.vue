@@ -91,11 +91,11 @@ export default defineComponent({
                         ></form-base-select>
                     </common-database-search-column>
                 </common-database-search>
-                <common-base-scrollbar>
-                    <sms-skeleton-template initialize={state.initialize}>
+                <sms-skeleton-template initialize={state.initialize}>
+                    <common-base-scrollbar>
                         <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
                             {state.dataSource.map((item: Omix) => (
-                                <common-base-element key={item.keyId} is-white is-hover>
+                                <common-base-element key={item.keyId} is-white is-border is-hover>
                                     <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
                                         <n-h1 class="text-18 line-height-24 m-0! flex-1 overflow-hidden">
                                             <n-ellipsis tooltip={false}>{item.templateName ?? '-'}</n-ellipsis>
@@ -139,8 +139,8 @@ export default defineComponent({
                                 </common-base-element>
                             ))}
                         </common-base-columns-template>
-                    </sms-skeleton-template>
-                </common-base-scrollbar>
+                    </common-base-scrollbar>
+                </sms-skeleton-template>
             </common-base-element>
         )
     }

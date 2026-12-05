@@ -65,7 +65,7 @@ export default defineComponent({
             })
         }
         /**把排版规则写回列节点，并按 database 顺序排列；未挂载 vnode 只能通过 props 接收显隐**/
-        function fetchColumnCheckForms<T extends Omix>(vnode: Array<T>): Array<T> {
+        function fetchColumnCheckForms(vnode: Array<Omix>): Array<Omix> {
             const columns = vnode.map(node => {
                 node.props = node.props ?? {}
                 node.props.database = database.value
