@@ -45,10 +45,10 @@ export const webRoutes: Array<RouteRecordRaw> = [
                 component: () => import('@/views/sms/template/index.vue')
             },
             {
-                path: '/web/sms/file',
-                name: 'WebSmsFile',
+                path: '/web/sms/folder',
+                name: 'WebSmsFolder',
                 meta: { AUTH: 'AUTH' },
-                component: () => import('@/views/sms/file/index.vue')
+                component: () => import('@/views/sms/folder/index.vue')
             },
             {
                 path: '/web/sms/send',

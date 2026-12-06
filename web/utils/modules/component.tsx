@@ -21,8 +21,8 @@ export type PropsState<T> = Omix<T> & {
 }
 
 /**菜单图标渲染**/
-export function fetchMenuIcon(icon: Component) {
-    return () => <n-icon size={24}>{createVNode(icon)}</n-icon>
+export function fetchMenuIcon(icon: Component, size = 24) {
+    return () => <n-icon size={size}>{createVNode(icon)}</n-icon>
 }
 
 /**动态组件需要自己的主题上下文，customer 没有全局 layout-common-provider。*/
