@@ -1,5 +1,6 @@
 <script lang="tsx">
 import { defineComponent } from 'vue'
+import { fetchBytefor } from '@/utils'
 import { useChunkService, useColumnService } from '@/hooks'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
@@ -20,14 +21,14 @@ export default defineComponent({
                     status: undefined
                 },
                 columns: [
-                    { title: '文件名称', key: 'fileName', minWidth: 220, ellipsis: { tooltip: true } },
-                    { title: '状态', key: 'status', width: 110 },
-                    { title: '总行数', key: 'totalCount', width: 100 },
-                    { title: '有效', key: 'validCount', width: 100 },
-                    { title: '无效', key: 'invalidCount', width: 100 },
-                    { title: '重复', key: 'duplicateCount', width: 100 },
-                    { title: '文件大小', key: 'fileSize', width: 120 },
-                    { title: '上传时间', key: 'createTime', width: 170 }
+                    { title: '文件名称', key: 'fileName', minWidth: 240 },
+                    { title: '状态', key: 'status', minWidth: 110 },
+                    { title: '总行数', key: 'totalCount', minWidth: 100 },
+                    { title: '有效', key: 'validCount', minWidth: 100 },
+                    { title: '无效', key: 'invalidCount', minWidth: 100 },
+                    { title: '重复', key: 'duplicateCount', minWidth: 100 },
+                    { title: '文件大小', key: 'fileSize', minWidth: 120 },
+                    { title: '上传时间', key: 'createTime', minWidth: 170 }
                 ]
             }
         )
@@ -78,7 +79,6 @@ export default defineComponent({
                     </common-database-search-column>
                 </common-database-search>
                 <common-database-table
-                    cols-row-height={48}
                     limit={state.limit}
                     total={state.total}
                     columns={state.columns}
@@ -103,17 +103,11 @@ export default defineComponent({
 })
 
 /** 文件字节数转成可读大小；空值显示横线。 */
-function formatFileSize(value: number | string | null | undefined) {
+async function formatFileSize(value: number | string | null | undefined) {
     const size = Number(value)
     if (!Number.isFinite(size) || size < 0) {
         return '-'
     }
-    if (size < 1024) {
-        return `${size} B`
-    }
-    if (size < 1024 * 1024) {
-        return `${(size / 1024).toFixed(1)} KB`
-    }
-    return `${(size / 1024 / 1024).toFixed(1)} MB`
+    return await fetchBytefor(size)
 }
 </script>
