@@ -25,14 +25,18 @@ export default defineComponent({
         })
 
         /** 下载号码文件模板。文件由短信服务生成，第一列填写号码。 */
-        async function downloadTemplate() {
-            try {
-                return await Service.httpBaseSmsDownloadMineFileTemplate().then(blob => {
-                    return fetchDownloadFile(blob, `号码文件模板.xlsx`)
-                })
-            } catch (err) {
-                return await fetchNotifyService({ type: 'error', title: err.message || '模板下载失败' })
-            }
+        async function downloadTemplate(event: MouseEvent, mouse: Omix) {
+            return await mouse.done({ loading: true, disabled: true }).then(async () => {
+                try {
+                    return await Service.httpBaseSmsDownloadMineFileTemplate().then(blob => {
+                        return fetchDownloadFile(blob, `号码文件模板.xlsx`)
+                    })
+                } catch (err) {
+                    return await fetchNotifyService({ type: 'error', title: err.message || '模板下载失败' })
+                } finally {
+                    return await mouse.done({ loading: false, disabled: false })
+                }
+            })
         }
 
         /** 确定后先校验，再上传当前文件。服务端解析并写入 Garage。 */
@@ -78,15 +82,23 @@ export default defineComponent({
                     require-mark-placement="left"
                 >
                     <form-base-column path="list" show-label={false}>
-                        <common-base-element class="flex flex-col gap-12">
-                            <common-base-element class="flex items-center justify-between">
-                                <common-base-element class="text-14" style="color: var(--text-color-3)">
-                                    请先下载模板，在第一列填写号码后再上传
+                        <common-base-element class="flex flex-col flex-1 gap-y-10">
+                            <common-base-alert-wrapper class="p-inline-10 p-block-5" type="warning" bordered>
+                                <common-base-element class="h-30 flex items-center justify-between">
+                                    <div class="flex items-center gap-x-10">
+                                        <common-base-button
+                                            text
+                                            icon-size={24}
+                                            type="warning"
+                                            icon="nest-state-warning"
+                                        ></common-base-button>
+                                        <n-text depth="3">请先下载模板，在第一列填写号码后再上传。</n-text>
+                                    </div>
+                                    <common-base-button text type="primary" disabled={state.loading} onClick={downloadTemplate}>
+                                        下载模板
+                                    </common-base-button>
                                 </common-base-element>
-                                <n-button text type="primary" disabled={state.loading} onClick={downloadTemplate}>
-                                    下载模板
-                                </n-button>
-                            </common-base-element>
+                            </common-base-alert-wrapper>
                             <common-base-dragger-uploader
                                 v-model:list={formState.value.list}
                                 loading={state.loading}
@@ -95,7 +107,7 @@ export default defineComponent({
                                 accept-message="请使用号码文件模板上传"
                                 size-message="文件不能超过 20MB"
                             >
-                                <n-text depth="3" class="text-13">
+                                <n-text depth="3" class="text-14">
                                     只支持号码文件模板，单文件不超过 20MB。请不要上传敏感数据，比如银行卡号和密码
                                 </n-text>
                             </common-base-dragger-uploader>

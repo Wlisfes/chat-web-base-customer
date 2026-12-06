@@ -42,11 +42,15 @@ function shouldContinue(url = '') {
     return (Date.now() - created) / 1000 >= expires * 0.3
 }
 
+/**登录失效后清会话并整页回到首页。服务端只清会话，避免水合时和服务端 HTML 路由不一致。*/
 async function resetAccount() {
     fetchDestroySession(requestCookies())
     if (typeof window === 'undefined') return
     const { useGlobal } = await import('@/store/modules/global')
     useGlobal().fetchUserUpdate()
+    if (window.location.pathname !== '/') {
+        window.location.replace('/')
+    }
 }
 
 async function renewToken() {
