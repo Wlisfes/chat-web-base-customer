@@ -27,24 +27,24 @@ export default defineComponent({
                     <div class="chat-book flex flex-col w-[var(--chat-book-width)] min-w-[var(--chat-book-min-width)] p-ie-16">
                         <router-link to="/" class="flex overflow-hidden p-be-16 decoration-none">
                             <n-button text focusable={false}>
-                                <common-element-wrapper
+                                <common-base-icon
                                     name="nest-logo"
                                     color="var(--n-text-color-hover)"
                                     size={32}
-                                ></common-element-wrapper>
+                                ></common-base-icon>
                                 <h2 class="m-0 p-bs-8 p-inline-5 text-18">{t('home.site.brand.title')}</h2>
                             </n-button>
                         </router-link>
                         <n-text depth={2}>{t('home.site.brand.document')}</n-text>
                         <div class="flex gap-10 overflow-hidden p-bs-20">
                             <n-button focusable={false} secondary={!inverted.value} type="primary" class="p-inline-10! h-40">
-                                <common-element-wrapper name="nest-telegram" size={20}></common-element-wrapper>
+                                <common-base-icon name="nest-telegram" size={20}></common-base-icon>
                             </n-button>
                             <n-button focusable={false} secondary={!inverted.value} type="primary" class="p-inline-10! h-40">
-                                <common-element-wrapper name="nest-whatsapp" size={20}></common-element-wrapper>
+                                <common-base-icon name="nest-whatsapp" size={20}></common-base-icon>
                             </n-button>
                             <n-button focusable={false} secondary={!inverted.value} type="primary" class="p-inline-10! h-40">
-                                <common-element-wrapper name="nest-solid-main" size={20}></common-element-wrapper>
+                                <common-base-icon name="nest-solid-main" size={20}></common-base-icon>
                             </n-button>
                         </div>
                     </div>

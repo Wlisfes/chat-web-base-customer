@@ -27,7 +27,7 @@ export default defineComponent({
                 {{
                     trigger: () => (
                         <div class="flex items-center gap-x-3 justify-end select-none cursor-pointer">
-                            <common-element-wrapper name="nest-i18n" size={24}></common-element-wrapper>
+                            <common-base-icon name="nest-i18n" size={24}></common-base-icon>
                             <b class="text-13 text-left w-20">{locale.value === 'cn' ? 'CN' : 'EN'}</b>
                         </div>
                     ),

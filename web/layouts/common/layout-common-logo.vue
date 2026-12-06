@@ -11,7 +11,7 @@ export default defineComponent({
         return () => (
             <router-link to={props.path} class="layout-common-logo flex overflow-hidden decoration-none">
                 <n-button text focusable={false}>
-                    <common-element-wrapper name="nest-logo" color="var(--n-text-color-hover)" size={40}></common-element-wrapper>
+                    <common-base-icon name="nest-logo" color="var(--n-text-color-hover)" size={40}></common-base-icon>
                     <h2 class="m-0 p-bs-8 p-inline-5">ChatBook</h2>
                 </n-button>
             </router-link>

@@ -46,11 +46,11 @@ export default defineComponent({
                             <div class="chat-super flex flex-col items-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="flex items-center gap-5 p-be-10">
-                                        <common-element-wrapper
+                                        <common-base-icon
                                             size={36}
                                             color="var(--primary-color)"
                                             name="nest-issues-chat"
-                                        ></common-element-wrapper>
+                                        ></common-base-icon>
                                         <n-text class="text-18" strong>
                                             {t('home.facts.brand')}
                                         </n-text>

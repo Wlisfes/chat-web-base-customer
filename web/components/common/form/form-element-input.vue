@@ -17,7 +17,7 @@ export default defineComponent({
             if (slots.prefix) {
                 return slots.prefix()
             } else if (props.prefix && isNotEmpty(props.prefix.name)) {
-                return <common-element-wrapper name={props.prefix.name} size={props.prefix.size ?? 18}></common-element-wrapper>
+                return <common-base-icon name={props.prefix.name} size={props.prefix.size ?? 18}></common-base-icon>
             }
             return h(props.prefix as VNode)
         }
@@ -26,7 +26,7 @@ export default defineComponent({
             if (slots.suffix) {
                 return slots.suffix()
             } else if (props.suffix && isNotEmpty(props.suffix.name)) {
-                return <common-element-wrapper name={props.suffix.name} size={props.suffix.size ?? 18}></common-element-wrapper>
+                return <common-base-icon name={props.suffix.name} size={props.suffix.size ?? 18}></common-base-icon>
             }
             return h(props.suffix as VNode)
         }

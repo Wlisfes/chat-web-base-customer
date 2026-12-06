@@ -114,7 +114,7 @@ export default defineComponent({
                         </div>
                     </n-form-item>
                     <n-form-item>
-                        <common-element-button
+                        <common-base-button
                             class="w-full"
                             type="info"
                             disabled={state.loading}
@@ -122,7 +122,7 @@ export default defineComponent({
                             onClick={fetchSubmit}
                         >
                             {t('auth.register.submit')}
-                        </common-element-button>
+                        </common-base-button>
                     </n-form-item>
                     <div class="flex items-center justify-center">
                         <n-text class="text-#eef3ffad">{t('auth.register.hasAccount')}</n-text>

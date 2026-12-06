@@ -100,7 +100,7 @@ export default defineComponent({
                         </div>
                     </n-form-item>
                     <n-form-item>
-                        <common-element-button
+                        <common-base-button
                             class="w-full"
                             type="info"
                             disabled={state.loading}
@@ -108,7 +108,7 @@ export default defineComponent({
                             onClick={fetchSubmit}
                         >
                             {t('auth.login.submit')}
-                        </common-element-button>
+                        </common-base-button>
                     </n-form-item>
                     <div class="flex flex-1 items-center justify-between">
                         <div class="flex items-center">
