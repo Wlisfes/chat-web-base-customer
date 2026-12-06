@@ -1,11 +1,8 @@
 <script lang="tsx">
-import { computed, defineComponent, h, type Component } from 'vue'
-import { Apps, ChartColumn, Document, Folder, FolderMoveTo, List, SendAlt, Time } from '@vicons/carbon'
+import { ApplicationWeb, Chat, ChartHistogram, GuiManagement, ChargingStation, FolderMoveTo, CloudDataOps } from '@vicons/carbon'
+import { fetchMenuIcon } from '@/utils/modules/component'
+import { computed, defineComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-
-function menuIcon(icon: Component) {
-    return () => <n-icon size={18}>{h(icon)}</n-icon>
-}
 
 /** 短信模块侧栏菜单。 */
 export default defineComponent({
@@ -14,14 +11,14 @@ export default defineComponent({
         const route = useRoute()
         const router = useRouter()
         const options = computed(() => [
-            { label: '首页概览', key: '/web/sms/home', icon: menuIcon(Apps) },
-            { label: '短信应用', key: '/web/sms/app', icon: menuIcon(Folder) },
-            { label: '短信模板', key: '/web/sms/template', icon: menuIcon(Document) },
-            { label: '号码文件', key: '/web/sms/file', icon: menuIcon(FolderMoveTo) },
-            { label: '发送短信', key: '/web/sms/send', icon: menuIcon(SendAlt) },
-            { label: '发送任务', key: '/web/sms/task', icon: menuIcon(List) },
-            { label: '发送记录', key: '/web/sms/record', icon: menuIcon(Time) },
-            { label: '发送统计', key: '/web/sms/stat', icon: menuIcon(ChartColumn) }
+            { label: '首页概览', key: '/web/sms/home', icon: fetchMenuIcon(ApplicationWeb) },
+            { label: '短信应用', key: '/web/sms/app', icon: fetchMenuIcon(Chat) },
+            { label: '短信模板', key: '/web/sms/template', icon: fetchMenuIcon(GuiManagement) },
+            { label: '号码文件', key: '/web/sms/folder', icon: fetchMenuIcon(FolderMoveTo) },
+            { label: '发送短信', key: '/web/sms/send', icon: fetchMenuIcon(Chat) },
+            { label: '发送任务', key: '/web/sms/task', icon: fetchMenuIcon(ChargingStation) },
+            { label: '发送记录', key: '/web/sms/record', icon: fetchMenuIcon(CloudDataOps) },
+            { label: '发送统计', key: '/web/sms/stat', icon: fetchMenuIcon(ChartHistogram) }
         ])
 
         return () => (

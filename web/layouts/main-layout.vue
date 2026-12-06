@@ -13,7 +13,7 @@ export default defineComponent({
             <n-element class="auth-layout">
                 <section class="auth-visual">
                     <router-link to="/" class="auth-brand">
-                        <common-element-wrapper name="nest-logo" color="#8eb6ff" size={36}></common-element-wrapper>
+                        <common-base-icon name="nest-logo" color="#8eb6ff" size={36}></common-base-icon>
                         <span>ChatBook</span>
                     </router-link>
                     <div class="auth-visual-copy">
@@ -65,7 +65,7 @@ export default defineComponent({
                 <section class="auth-panel">
                     <div class="auth-card">
                         <router-link to="/" class="auth-brand auth-brand-mobile">
-                            <common-element-wrapper name="nest-logo" color="#8eb6ff" size={32}></common-element-wrapper>
+                            <common-base-icon name="nest-logo" color="#8eb6ff" size={32}></common-base-icon>
                             <span>ChatBook</span>
                         </router-link>
                         <div class="auth-heading">

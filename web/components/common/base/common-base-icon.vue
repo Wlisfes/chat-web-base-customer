@@ -9,13 +9,15 @@ export default defineComponent({
         /**图标名称**/
         name: { type: String },
         /**图标组件**/
-        component: { type: Object as PropType<VNode> }
+        component: { type: Object as PropType<VNode> },
+        /**图标尺寸，不传时跟随字号**/
+        size: { type: Number }
     },
     setup(props, { slots }) {
         const VNodeCurrent = computed(() => iconNames[String(props.name)])
 
         return () => (
-            <n-icon class="common-base-icon">
+            <n-icon class="common-base-icon" size={props.size}>
                 {slots.default ? (
                     slots.default()
                 ) : props.component ? (

@@ -14,7 +14,6 @@ export const request: AxiosRequest = axios.create({
     withCredentials: true
 })
 
-
 /**服务端没有 document.cookie，令牌要从当前请求的 Cookie 头读取。*/
 function requestCookies() {
     return typeof window === 'undefined' ? useCoutext().cookies : undefined
@@ -43,11 +42,15 @@ function shouldContinue(url = '') {
     return (Date.now() - created) / 1000 >= expires * 0.3
 }
 
+/**登录失效后清会话并整页回到首页。服务端只清会话，避免水合时和服务端 HTML 路由不一致。*/
 async function resetAccount() {
     fetchDestroySession(requestCookies())
     if (typeof window === 'undefined') return
     const { useGlobal } = await import('@/store/modules/global')
     useGlobal().fetchUserUpdate()
+    if (window.location.pathname !== '/') {
+        window.location.replace('/')
+    }
 }
 
 async function renewToken() {
@@ -95,6 +98,10 @@ request.interceptors.response.use(fetchInizeNotice, async error => {
 })
 
 function fetchInizeNotice(response: AxiosResponse) {
+    if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
+        // 文件下载需要响应头里的文件名，不能只返回文件体。
+        return Promise.resolve(response)
+    }
     if (response.data.code === 401) {
         resetAccount()
         return Promise.reject(response.data)

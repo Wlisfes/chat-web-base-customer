@@ -15,9 +15,9 @@ export default defineComponent({
                 <n-button text focusable={false} onClick={() => fetchThemeUpdate()}>
                     <div class="w-24 flex justify-center items-center">
                         {theme.value === 'dark' ? (
-                            <common-element-wrapper name="nest-light" size={22}></common-element-wrapper>
+                            <common-base-icon name="nest-light" size={22}></common-base-icon>
                         ) : (
-                            <common-element-wrapper name="nest-dark" size={22}></common-element-wrapper>
+                            <common-base-icon name="nest-dark" size={22}></common-base-icon>
                         )}
                     </div>
                 </n-button>

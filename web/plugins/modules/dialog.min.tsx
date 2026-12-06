@@ -15,6 +15,8 @@ export interface BaseDialogServiceOtipns {
     cancel?: string
     /**确定按钮文案**/
     submit?: string
+    /**确定按钮颜色，默认 primary。删除确认用 error。**/
+    positiveType?: 'primary' | 'error' | 'warning' | 'info' | 'success' | 'default'
     /**标题**/
     title?: string | VNode
     /**头部图标**/
@@ -97,10 +99,10 @@ export async function fetchDialogService(opts: BaseDialogServiceOtipns): Promise
         autoFocus: false,
         type: 'warning',
         draggable: opts.draggable ?? true,
-        showIcon: utils.isNotEmpty(opts.title) ? opts.showIcon ?? true : false,
+        showIcon: utils.isNotEmpty(opts.title) ? (opts.showIcon ?? true) : false,
         maskClosable: opts.maskClosable ?? false,
         negativeButtonProps: { size: 'medium', ghost: false, secondary: true, style: { '--n-height': '32px', 'min-width': '68px' } },
-        positiveButtonProps: { size: 'medium', type: 'primary', style: { '--n-height': '32px', 'min-width': '68px' } },
+        positiveButtonProps: { size: 'medium', type: opts.positiveType ?? 'primary', style: { '--n-height': '32px', 'min-width': '68px' } },
         positiveText: opts.cancel ?? '确定',
         negativeText: opts.submit ?? '取消',
         titleClass: `text-18 line-height-28 gap-8 select-none ${opts.titleClass ?? ''}`,

@@ -20,6 +20,11 @@ export type PropsState<T> = Omix<T> & {
     onSubmit?: (e: Omix<{ done: Function }>) => void | any | Promise<any> | Promise<Omix>
 }
 
+/**菜单图标渲染**/
+export function fetchMenuIcon(icon: Component, size = 24) {
+    return () => <n-icon size={size}>{createVNode(icon)}</n-icon>
+}
+
 /**动态组件需要自己的主题上下文，customer 没有全局 layout-common-provider。*/
 function LayoutComponentProvider(props: { children?: unknown }, { slots }: { slots: { default?: () => unknown } }) {
     const { themeStyle, themeOverrides } = useProvider()

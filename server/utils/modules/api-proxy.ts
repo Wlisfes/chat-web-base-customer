@@ -28,7 +28,7 @@ export function createApiProxy() {
                 method: request.method,
                 path: request.originalUrl,
                 headers,
-                timeout: 30000
+                timeout: 120000
             },
             proxyResponse => {
                 response.writeHead(proxyResponse.statusCode ?? 502, proxyResponse.headers)

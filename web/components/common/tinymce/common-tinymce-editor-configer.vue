@@ -18,9 +18,18 @@ export default defineComponent({
             items: ['sign', 'string', 'code', 'url', 'phone', 'date']
         })
 
-        /**纯 Ascii 走 160/153，含非 Ascii 走 70/67。变量按字面长度计入。**/
+        /**已插入的变量名。同一个变量在一个模板里只能出现一次，对应按钮禁用。**/
+        const usedItems = computed(() => {
+            const names = new Set<string>()
+            for (const match of props.textContent.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)) {
+                names.add(match[1])
+            }
+            return names
+        })
+
+        /**纯 Ascii 走 160/153，含非 Ascii 走 70/67。{变量} 是占位符，不计入计费字数。**/
         const faseNode = computed(() => {
-            const text = props.textContent.replace(/\r\n|\r/g, '\n')
+            const text = props.textContent.replace(/\r\n|\r/g, '\n').replace(/\{[A-Za-z][A-Za-z0-9_]*\}/g, '')
             const ascii = /^[\x00-\x7F]*$/.test(text)
             /**第一条上限：纯 Ascii 160、含中文 70**/
             const limit = ascii ? 160 : 70
@@ -37,6 +46,9 @@ export default defineComponent({
         })
 
         async function fetchClick(text: string) {
+            if (usedItems.value.has(text)) {
+                return
+            }
             const tagName = `<span class="non-editable">{${text}}</span>`
             return emit('-insert', tagName)
         }
@@ -48,7 +60,15 @@ export default defineComponent({
                         插入变量:
                     </common-base-button>
                     {state.items.map(text => (
-                        <common-base-button class="h-20!" size="tiny" type="info" dashed strong onClick={() => fetchClick(text)}>
+                        <common-base-button
+                            class="h-20!"
+                            size="tiny"
+                            type="info"
+                            dashed
+                            strong
+                            disabled={usedItems.value.has(text)}
+                            onClick={() => fetchClick(text)}
+                        >
                             {`{${text}}`}
                         </common-base-button>
                     ))}

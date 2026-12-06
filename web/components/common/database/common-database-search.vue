@@ -36,6 +36,10 @@ export default defineComponent({
         formState: { type: Object as PropType<Omix>, default: () => ({}) },
         /**文案描述宽度**/
         labelWidth: { type: Number, default: 80 },
+        /**页头标题。默认保持短信模板页原文。**/
+        title: { type: String },
+        /**页头说明。默认保持短信模板页原文。**/
+        document: { type: String },
         /**搜索栏字段自定义排版规则**/
         database: { type: Array as PropType<Array<Omix>>, default: () => [] }
     },
@@ -61,7 +65,7 @@ export default defineComponent({
             })
         }
         /**把排版规则写回列节点，并按 database 顺序排列；未挂载 vnode 只能通过 props 接收显隐**/
-        function fetchColumnCheckForms<T extends Omix>(vnode: Array<T>): Array<T> {
+        function fetchColumnCheckForms(vnode: Array<Omix>): Array<Omix> {
             const columns = vnode.map(node => {
                 node.props = node.props ?? {}
                 node.props.database = database.value
@@ -98,8 +102,8 @@ export default defineComponent({
             return (
                 <common-base-element is-white class="common-database-search flex flex-col relative overflow-hidden">
                     <common-base-header
-                        title="短信模板"
-                        document="未通过审核的模板不能用于发送短信"
+                        title={props.title}
+                        document={props.document}
                         class-name="flex gap-x-10 m-be-auto"
                         class="justify-between p-inline-20 p-bs-16"
                     >

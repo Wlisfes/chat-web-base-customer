@@ -1,6 +1,7 @@
 <script lang="tsx">
 import { computed, defineComponent, h, PropType, VNode } from 'vue'
 import { useMouse, useStore } from '@/store'
+import { useState } from '@/hooks'
 import * as utils from '@/utils'
 
 export default defineComponent({
@@ -28,8 +29,10 @@ export default defineComponent({
             validator: (value: string) => utils.isCommonBaseButtonType(value)
         }
     },
-    setup(props, { emit, slots }) {
+    inheritAttrs: false,
+    setup(props, { attrs, emit, slots }) {
         const { inverted } = useStore(useMouse)
+        const { state, setState: done } = useState({ loading: false, disabled: false })
         /**
          * 透传给 n-button 的颜色属性：原生类型直接透传 type；自定义色板回落为 default 并按亮暗主题注入 color。
          * 调用方显式传入的 color、text-color 作为透传属性优先级更高，保持原有用法不变。
@@ -57,10 +60,12 @@ export default defineComponent({
 
         return () => (
             <n-button
-                {...{ ...buttonColorProps.value, focusable: false }}
+                {...{ ...attrs, ...buttonColorProps.value, focusable: false }}
                 class={{ 'common-base-button': true, 'element-database': props.database }}
                 style={{ '--n-icon-size': props.iconSize + 'px' }}
-                onClick={(event: MouseEvent) => emit('click', event, { setState: props.setState })}
+                loading={Boolean(attrs.loading) || state.loading}
+                disabled={Boolean(attrs.disabled) || state.disabled}
+                onClick={(event: MouseEvent) => emit('click', event, { done, setState: props.setState })}
             >
                 {{ icon: utils.isEmpty(props.icon) ? undefined : fetchIconRender, default: fetchContentRender }}
             </n-button>

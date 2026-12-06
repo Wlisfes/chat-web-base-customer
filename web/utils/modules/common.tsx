@@ -47,6 +47,31 @@ export function fetchExclude<T>(data: Omix, options: Omix = {}): Omix<T> {
     }, options) as Omix<T>
 }
 
+/**从 Content-Disposition 取出服务端给出的文件名。filename* 优先于 filename。 */
+export function fetchContentDispositionFileName(disposition: string | undefined, fallback: string) {
+    const encoded = disposition?.match(/filename\*=(?:UTF-8''|utf-8'')([^;]+)/i)?.[1]
+    if (encoded) {
+        try {
+            return decodeURIComponent(encoded.trim().replace(/^"|"$/g, ''))
+        } catch {
+            return fallback
+        }
+    }
+    const plain = disposition?.match(/filename="?([^";]+)"?/i)?.[1]
+    return plain?.trim() || fallback
+}
+
+/**把接口返回的文件保存到本地。blob 和 arraybuffer 都转成可下载对象。 */
+export function fetchDownloadFile(data: Blob | ArrayBuffer, fileName: string) {
+    const file = data instanceof Blob ? data : new Blob([data])
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+    URL.revokeObjectURL(url)
+}
+
 /**参数组合函数**/
 export async function fetchParameter<T>(data: T) {
     return data
@@ -125,6 +150,17 @@ export function fetchObsContent<T extends Record<string, any>>(
     const record = obs as Record<string, any>
     return record[opts.key ?? 'label'] ?? opts.default ?? '-'
 }
+
+/**字节转换文字输出**/
+export async function fetchBytefor(byte: number, dec: number = 2) {
+    if (byte === 0) return 'Byte'
+    const k = 1024
+    const dm = dec < 0 ? 0 : dec
+    const sizes = ['Byte', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+    const i = Math.floor(Math.log(byte) / Math.log(k))
+    return parseFloat((byte / Math.pow(k, i)).toFixed(dm)) + sizes[i]
+}
+
 /**快捷方式。开始时间按当前时刻或自然日回推，结束时间统一为当天结束。*/
 export function fetchShortcuts<T extends '近1小时' | '近3小时' | '近24小时' | '近3天' | '近7天' | '近30天'>(type: T | Array<T>) {
     const shortcutRanges = {

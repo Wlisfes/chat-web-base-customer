@@ -23,6 +23,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/sms',
         redirect: '/web/sms/home',
+        props: route => ({ sider: true, path: route.path }),
         component: Layout,
         children: [
             {
@@ -44,10 +45,10 @@ export const webRoutes: Array<RouteRecordRaw> = [
                 component: () => import('@/views/sms/template/index.vue')
             },
             {
-                path: '/web/sms/file',
-                name: 'WebSmsFile',
+                path: '/web/sms/folder',
+                name: 'WebSmsFolder',
                 meta: { AUTH: 'AUTH' },
-                component: () => import('@/views/sms/file/index.vue')
+                component: () => import('@/views/sms/folder/index.vue')
             },
             {
                 path: '/web/sms/send',
@@ -78,6 +79,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/voice',
         redirect: '/web/voice/home',
+        props: route => ({ sider: true, path: route.path }),
         component: Layout,
         children: [
             {
@@ -90,6 +92,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/mail',
         redirect: '/web/mail/home',
+        props: route => ({ sider: true, path: route.path }),
         component: Layout,
         children: [
             {
@@ -102,6 +105,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/whatsapp',
         redirect: '/web/whatsapp/home',
+        props: route => ({ sider: true, path: route.path }),
         component: Layout,
         children: [
             {
