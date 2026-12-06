@@ -139,11 +139,12 @@ export function httpBaseSmsSummaryMineFile(data: Omix = {}) {
     })
 }
 
-/**下载号码文件模板。服务端生成第一列填写号码的 xlsx。GET /api/sms/file/mine/template**/
-export function httpBaseSmsDownloadMineFileTemplate(): Promise<Blob> {
+/**下载号码文件模板。count 可选，指定生成多少个号码；code 可选，指定国家方向，不传时随机生成不同国家号码。GET /api/sms/file/mine/template**/
+export function httpBaseSmsDownloadMineFileTemplate(params: { count?: number; code?: string } = {}) {
     return request({
         url: '/api/sms/file/mine/template',
         method: 'GET',
+        params,
         responseType: 'blob'
     })
 }

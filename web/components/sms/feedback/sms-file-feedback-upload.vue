@@ -2,7 +2,7 @@
 import { defineComponent } from 'vue'
 import { fetchNotifyService } from '@/plugins'
 import { useFormService } from '@/hooks'
-import { fetchDownloadFile } from '@/utils'
+import { fetchContentDispositionFileName, fetchDownloadFile } from '@/utils'
 import * as Service from '@/api'
 
 export default defineComponent({
@@ -28,8 +28,9 @@ export default defineComponent({
         async function downloadTemplate(event: MouseEvent, mouse: Omix) {
             return await mouse.done({ loading: true, disabled: true }).then(async () => {
                 try {
-                    return await Service.httpBaseSmsDownloadMineFileTemplate().then(blob => {
-                        return fetchDownloadFile(blob, `号码文件模板.xlsx`)
+                    return await Service.httpBaseSmsDownloadMineFileTemplate({ count: 1000 }).then(response => {
+                        const fileName = fetchContentDispositionFileName(response.headers?.['content-disposition'], '号码文件模板.xlsx')
+                        return fetchDownloadFile(response.data, fileName)
                     })
                 } catch (err) {
                     return await fetchNotifyService({ type: 'error', title: err.message || '模板下载失败' })

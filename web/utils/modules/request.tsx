@@ -99,7 +99,8 @@ request.interceptors.response.use(fetchInizeNotice, async error => {
 
 function fetchInizeNotice(response: AxiosResponse) {
     if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
-        return Promise.resolve(response.data)
+        // 文件下载需要响应头里的文件名，不能只返回文件体。
+        return Promise.resolve(response)
     }
     if (response.data.code === 401) {
         resetAccount()

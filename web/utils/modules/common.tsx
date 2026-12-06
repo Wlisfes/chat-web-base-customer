@@ -47,6 +47,20 @@ export function fetchExclude<T>(data: Omix, options: Omix = {}): Omix<T> {
     }, options) as Omix<T>
 }
 
+/**从 Content-Disposition 取出服务端给出的文件名。filename* 优先于 filename。 */
+export function fetchContentDispositionFileName(disposition: string | undefined, fallback: string) {
+    const encoded = disposition?.match(/filename\*=(?:UTF-8''|utf-8'')([^;]+)/i)?.[1]
+    if (encoded) {
+        try {
+            return decodeURIComponent(encoded.trim().replace(/^"|"$/g, ''))
+        } catch {
+            return fallback
+        }
+    }
+    const plain = disposition?.match(/filename="?([^";]+)"?/i)?.[1]
+    return plain?.trim() || fallback
+}
+
 /**把接口返回的文件保存到本地。blob 和 arraybuffer 都转成可下载对象。 */
 export function fetchDownloadFile(data: Blob | ArrayBuffer, fileName: string) {
     const file = data instanceof Blob ? data : new Blob([data])
