@@ -107,7 +107,7 @@ export default defineComponent({
                         <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
                             {state.dataSource.length === 0 ? (
                                 <common-base-element
-                                    class="p-14 flex flex-col gap-y-5 h-217 items-center justify-center"
+                                    class="p-14 flex flex-col gap-y-5 h-255 items-center justify-center"
                                     is-white
                                     is-border
                                 >
@@ -131,9 +131,14 @@ export default defineComponent({
                                                 ></common-base-chunk>
                                             </div>
                                             <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 overflow-hidden">
-                                                <common-base-columns-wrapper label-class="w-60 m-ie-10" label="应用ID">
-                                                    <n-ellipsis tooltip={false}>{item.appKeyId ?? '-'}</n-ellipsis>
-                                                </common-base-columns-wrapper>
+                                                <div class="grid-columns-2 gap-x-10">
+                                                    <common-base-columns-wrapper label-class="w-60 m-ie-10" label="应用名称">
+                                                        <n-ellipsis tooltip={false}>{item.appKeyIdOptions?.appName ?? '-'}</n-ellipsis>
+                                                    </common-base-columns-wrapper>
+                                                    <common-base-columns-wrapper label-class="w-60 m-ie-10" label="应用ID">
+                                                        <n-ellipsis tooltip={false}>{item.appKeyIdOptions?.appId ?? '-'}</n-ellipsis>
+                                                    </common-base-columns-wrapper>
+                                                </div>
                                                 <common-base-columns-wrapper label-class="w-60 m-ie-10" label="模板ID">
                                                     <n-ellipsis tooltip={false}>{item.templateId ?? '-'}</n-ellipsis>
                                                 </common-base-columns-wrapper>

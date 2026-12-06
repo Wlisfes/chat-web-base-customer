@@ -22,12 +22,20 @@ export default defineComponent({
                                 <n-skeleton class="w-70 h-24" sharp={false} />
                             </div>
                             <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 overflow-hidden">
-                                <common-base-columns-wrapper
-                                    class="p-block-2"
-                                    label={<n-skeleton class="w-60 m-ie-10 h-20" sharp={false} />}
-                                >
-                                    <n-skeleton class="w-50% h-20" sharp={false} />
-                                </common-base-columns-wrapper>
+                                <div class="grid-columns-2 gap-x-10">
+                                    <common-base-columns-wrapper
+                                        class="p-block-2"
+                                        label={<n-skeleton class="w-60 m-ie-10 h-20" sharp={false} />}
+                                    >
+                                        <n-skeleton class="w-full h-20" sharp={false} />
+                                    </common-base-columns-wrapper>
+                                    <common-base-columns-wrapper
+                                        class="p-block-2"
+                                        label={<n-skeleton class="w-60 m-ie-10 h-20" sharp={false} />}
+                                    >
+                                        <n-skeleton class="w-full h-20" sharp={false} />
+                                    </common-base-columns-wrapper>
+                                </div>
                                 <common-base-columns-wrapper
                                     class="p-block-2"
                                     label={<n-skeleton class="w-60 m-ie-10 h-20" sharp={false} />}
