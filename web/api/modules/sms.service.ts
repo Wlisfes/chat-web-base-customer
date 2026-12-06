@@ -155,8 +155,7 @@ export function httpBaseSmsUploadMineFile(formData: FormData) {
         url: '/api/sms/file/mine/upload',
         method: 'POST',
         data: formData,
-        timeout: 120000,
-        headers: { 'Content-Type': 'multipart/form-data' }
+        timeout: 120000
     })
 }
 
