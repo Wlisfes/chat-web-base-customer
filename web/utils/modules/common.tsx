@@ -150,6 +150,17 @@ export function fetchObsContent<T extends Record<string, any>>(
     const record = obs as Record<string, any>
     return record[opts.key ?? 'label'] ?? opts.default ?? '-'
 }
+
+/**字节转换文字输出**/
+export async function fetchBytefor(byte: number, dec: number = 2) {
+    if (byte === 0) return 'Byte'
+    const k = 1024
+    const dm = dec < 0 ? 0 : dec
+    const sizes = ['Byte', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
+    const i = Math.floor(Math.log(byte) / Math.log(k))
+    return parseFloat((byte / Math.pow(k, i)).toFixed(dm)) + sizes[i]
+}
+
 /**快捷方式。开始时间按当前时刻或自然日回推，结束时间统一为当天结束。*/
 export function fetchShortcuts<T extends '近1小时' | '近3小时' | '近24小时' | '近3天' | '近7天' | '近30天'>(type: T | Array<T>) {
     const shortcutRanges = {
