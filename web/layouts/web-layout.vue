@@ -1,14 +1,18 @@
 <script lang="tsx">
-import { computed, defineComponent, h } from 'vue'
+import { defineComponent, h } from 'vue'
 import { useFullscreen } from '@vueuse/core'
-import { RouterView, useRoute } from 'vue-router'
+import { RouterView } from 'vue-router'
 
 export default defineComponent({
     name: 'WebLayout',
-    setup() {
+    props: {
+        /**侧边栏控制**/
+        sider: { type: Boolean, default: false },
+        /**页面地址**/
+        path: { type: String, required: true }
+    },
+    setup(props) {
         const { isFullscreen, toggle } = useFullscreen()
-        const route = useRoute()
-        const showSider = computed(() => route.meta.sider ?? true)
 
         return () => (
             <n-layout class="h-full" content-class="flex flex-col overflow-hidden">
@@ -45,8 +49,8 @@ export default defineComponent({
                         </n-element>
                     </common-base-element>
                 </n-layout-header>
-                <n-layout has-sider={showSider.value} content-class="flex flex-col overflow-hidden">
-                    {showSider.value && (
+                <n-layout has-sider={props.sider} content-class="flex flex-col overflow-hidden">
+                    {props.sider && (
                         <n-layout-sider
                             embedded
                             width={240}
@@ -57,7 +61,7 @@ export default defineComponent({
                             native-scrollbar={false}
                             style={{ zIndex: 2 }}
                         >
-                            {route.path.startsWith('/web/sms') && <layout-common-sms-sider></layout-common-sms-sider>}
+                            {props.path.startsWith('/web/sms') && <layout-common-sms-sider></layout-common-sms-sider>}
                         </n-layout-sider>
                     )}
                     <n-layout-content
