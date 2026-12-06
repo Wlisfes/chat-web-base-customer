@@ -37,9 +37,9 @@ export default defineComponent({
         /**文案描述宽度**/
         labelWidth: { type: Number, default: 80 },
         /**页头标题。默认保持短信模板页原文。**/
-        title: { type: String, default: '短信模板' },
+        title: { type: String },
         /**页头说明。默认保持短信模板页原文。**/
-        document: { type: String, default: '未通过审核的模板不能用于发送短信' },
+        document: { type: String },
         /**搜索栏字段自定义排版规则**/
         database: { type: Array as PropType<Array<Omix>>, default: () => [] }
     },
