@@ -14,7 +14,6 @@ export const request: AxiosRequest = axios.create({
     withCredentials: true
 })
 
-
 /**服务端没有 document.cookie，令牌要从当前请求的 Cookie 头读取。*/
 function requestCookies() {
     return typeof window === 'undefined' ? useCoutext().cookies : undefined
@@ -95,6 +94,9 @@ request.interceptors.response.use(fetchInizeNotice, async error => {
 })
 
 function fetchInizeNotice(response: AxiosResponse) {
+    if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
+        return Promise.resolve(response.data)
+    }
     if (response.data.code === 401) {
         resetAccount()
         return Promise.reject(response.data)

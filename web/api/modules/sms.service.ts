@@ -44,6 +44,14 @@ export function httpBaseSmsUpdateMineApp(data: Omix) {
     })
 }
 
+/**号码文件静态枚举**/
+export function httpBaseSmsFileEnums() {
+    return request({
+        url: '/api/sms/file/enums',
+        method: 'GET'
+    })
+}
+
 /**短信模板静态枚举**/
 export function httpBaseSmsTemplateEnums() {
     return request({
@@ -131,15 +139,23 @@ export function httpBaseSmsSummaryMineFile(data: Omix = {}) {
     })
 }
 
+/**下载号码文件模板。服务端生成第一列填写号码的 xlsx。GET /api/sms/file/mine/template**/
+export function httpBaseSmsDownloadMineFileTemplate(): Promise<Blob> {
+    return request({
+        url: '/api/sms/file/mine/template',
+        method: 'GET',
+        responseType: 'blob'
+    })
+}
+
 /**当前登录客户上传号码文件。服务端解析，浏览器不数号码。POST /api/sms/file/mine/upload**/
-export function httpBaseSmsUploadMineFile(file: File) {
-    const data = new FormData()
-    data.append('file', file)
+export function httpBaseSmsUploadMineFile(formData: FormData) {
     return request({
         url: '/api/sms/file/mine/upload',
         method: 'POST',
-        data,
-        timeout: 120000
+        data: formData,
+        timeout: 120000,
+        headers: { 'Content-Type': 'multipart/form-data' }
     })
 }
 
