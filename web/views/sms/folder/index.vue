@@ -21,13 +21,13 @@ export default defineComponent({
                     status: undefined
                 },
                 columns: [
-                    { title: '文件名称', key: 'fileName', minWidth: 240 },
-                    { title: '状态', key: 'status', minWidth: 110 },
+                    { title: '文件名称', key: 'fileName', minWidth: 300 },
+                    { title: '状态', key: 'status', minWidth: 100 },
                     { title: '总行数', key: 'totalCount', minWidth: 100 },
                     { title: '有效', key: 'validCount', minWidth: 100 },
                     { title: '无效', key: 'invalidCount', minWidth: 100 },
                     { title: '重复', key: 'duplicateCount', minWidth: 100 },
-                    { title: '文件大小', key: 'fileSize', minWidth: 120 },
+                    { title: '文件大小', key: 'fileSize', minWidth: 100 },
                     { title: '上传时间', key: 'createTime', minWidth: 170 }
                 ]
             }
@@ -91,23 +91,14 @@ export default defineComponent({
                     on-update:size={(size: number) => fetchRefresh({ page: 1, size })}
                 >
                     {{
+                        col_fileSize: (data: Omix) => fetchBytefor(data.fileSize),
                         col_status: (data: Omix) => (
                             <common-base-chunk value={data.status} items={chunkOptions.value.statusOptions}></common-base-chunk>
-                        ),
-                        col_fileSize: (data: Omix) => formatFileSize(data.fileSize)
+                        )
                     }}
                 </common-database-table>
             </common-base-element>
         )
     }
 })
-
-/** 文件字节数转成可读大小；空值显示横线。 */
-async function formatFileSize(value: number | string | null | undefined) {
-    const size = Number(value)
-    if (!Number.isFinite(size) || size < 0) {
-        return '-'
-    }
-    return await fetchBytefor(size)
-}
 </script>

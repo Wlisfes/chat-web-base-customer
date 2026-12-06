@@ -152,7 +152,7 @@ export function fetchObsContent<T extends Record<string, any>>(
 }
 
 /**字节转换文字输出**/
-export async function fetchBytefor(byte: number, dec: number = 2) {
+export function fetchBytefor(byte: number, dec: number = 2) {
     if (byte === 0) return 'Byte'
     const k = 1024
     const dm = dec < 0 ? 0 : dec

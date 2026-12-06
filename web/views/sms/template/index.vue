@@ -1,6 +1,6 @@
 <script lang="tsx">
 import { defineComponent, Fragment } from 'vue'
-import { Edit, Delete, Copy, Link } from '@vicons/carbon'
+import { Edit, Delete, Link } from '@vicons/carbon'
 import { useChunkService, useColumnService } from '@/hooks'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
