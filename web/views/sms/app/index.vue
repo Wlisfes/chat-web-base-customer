@@ -75,7 +75,7 @@ export default defineComponent({
                 <sms-skeleton-app initialize={state.initialize}>
                     <common-base-scrollbar>
                         <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
-                            {state.total > 0 ? (
+                            {state.total === 0 ? (
                                 <common-base-element
                                     class="p-14 flex flex-col gap-y-5 h-217 items-center justify-center"
                                     is-white
@@ -91,7 +91,7 @@ export default defineComponent({
                                 </common-base-element>
                             ) : (
                                 <Fragment>
-                                    {(state.dataSource ?? []).map((item: Omix) => (
+                                    {state.dataSource.map((item: Omix) => (
                                         <common-base-element key={item.keyId} is-white is-border is-hover>
                                             <div class="flex gap-x-10 p-inline-14 p-block-14 overflow-hidden">
                                                 <common-base-alert-wrapper class="p-10" type="info" items={chunkOptions.value.typeOptions}>
