@@ -1,6 +1,6 @@
 {
     "name": "chat-web-base-customer",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "private": true,
     "description": "客户门户 SSR。NestJS 只负责 Vue3 服务端渲染。",
     "license": "UNLICENSED",
