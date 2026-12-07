@@ -316,8 +316,8 @@ export default defineComponent({
 
         return () => (
             <n-element
-                class={`common-database-container flex flex-col ${flexClass.value}`}
-                style={{ [`--common-limit-width`]: `${props.limit}px`, padding: 'var(--common-limit-width)' }}
+                class={`common-database-container flex flex-col p-12 ${flexClass.value}`}
+                style={{ [`--common-limit-width`]: `${props.limit}px` }}
             >
                 <n-card
                     class={`flex flex-col ${flexClass.value}`}
@@ -450,7 +450,6 @@ export default defineComponent({
 <style lang="scss" scoped>
 .common-database-container {
     position: relative;
-    padding: var(--common-limit-width);
     .n-element.common-database-table {
         padding: var(--common-limit-width);
         overflow: hidden;

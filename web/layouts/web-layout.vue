@@ -1,5 +1,5 @@
 <script lang="tsx">
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, KeepAlive } from 'vue'
 import { useFullscreen } from '@vueuse/core'
 import { RouterView } from 'vue-router'
 
@@ -74,7 +74,7 @@ export default defineComponent({
                             <RouterView>
                                 {{
                                     default: ({ Component, route }: Omix) => {
-                                        return Component && h(Component, { key: route.fullPath })
+                                        return <KeepAlive>{Component && h(Component, { key: route.fullPath })}</KeepAlive>
                                     }
                                 }}
                             </RouterView>

@@ -79,6 +79,7 @@ export default defineComponent({
                     </common-database-search-column>
                 </common-database-search>
                 <common-database-table
+                    class="p-inline-20 p-block-20"
                     limit={state.limit}
                     total={state.total}
                     columns={state.columns}
