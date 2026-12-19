@@ -1,8 +1,8 @@
 <script lang="tsx">
-import { defineComponent } from 'vue'
+import { defineComponent, h } from 'vue'
 import { useMouse, useStore } from '@/store'
 import { useI18nContext } from '@/i18n'
-// import ShapeMap from '@/assets/images/shape.svg'
+import { iconNames } from '@/utils'
 
 export default defineComponent({
     name: 'LayoutClientFacts',
@@ -18,7 +18,7 @@ export default defineComponent({
             <n-element class="layout-client-facts max-width-inline box-border">
                 {props.hot && (
                     <div class="facts-box flex flex-col items-center">
-                        <skyline-shape class="facts-map" aria-hidden="true" />
+                        {h(iconNames['skyline-shape'], { class: 'facts-map', props: { 'aria-hidden': 'true' } })}
                         <n-text class="chat-hot z-2 p-be-5">{t('home.facts.hot')}</n-text>
                         <h1 class="m-0 p-block-10 text-size-[var(--facts-box-title-size)] text-center max-w-960 z-2">
                             {t('home.facts.title')}
@@ -92,8 +92,13 @@ export default defineComponent({
         width: 100%;
         height: 100%;
         pointer-events: none;
-        --map-dot: color-mix(in srgb, var(--text-color-3) 30%, transparent);
-        --map-dot-soft: color-mix(in srgb, var(--text-color-3) 48%, transparent);
+        --map-dot: color-mix(in srgb, var(--placeholder-color) 40%, transparent);
+        transition:
+            color 0.3s var(--n-bezier),
+            border-color 0.3s var(--n-bezier),
+            background-color 0.3s var(--n-bezier),
+            box-shadow 0.3s var(--n-bezier),
+            transform 0.3s var(--n-bezier);
     }
     .chat-hot {
         text-align: center;
