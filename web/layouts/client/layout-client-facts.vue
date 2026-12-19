@@ -2,6 +2,7 @@
 import { defineComponent } from 'vue'
 import { useMouse, useStore } from '@/store'
 import { useI18nContext } from '@/i18n'
+// import ShapeMap from '@/assets/images/shape.svg'
 
 export default defineComponent({
     name: 'LayoutClientFacts',
@@ -17,6 +18,7 @@ export default defineComponent({
             <n-element class="layout-client-facts max-width-inline box-border">
                 {props.hot && (
                     <div class="facts-box flex flex-col items-center">
+                        <skyline-shape class="facts-map" aria-hidden="true" />
                         <n-text class="chat-hot z-2 p-be-5">{t('home.facts.hot')}</n-text>
                         <h1 class="m-0 p-block-10 text-size-[var(--facts-box-title-size)] text-center max-w-960 z-2">
                             {t('home.facts.title')}
@@ -46,11 +48,7 @@ export default defineComponent({
                             <div class="chat-super flex flex-col items-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="flex items-center gap-5 p-be-10">
-                                        <common-base-icon
-                                            size={36}
-                                            color="var(--primary-color)"
-                                            name="nest-issues-chat"
-                                        ></common-base-icon>
+                                        <common-base-icon size={36} color="var(--primary-color)" name="nest-issues-chat"></common-base-icon>
                                         <n-text class="text-18" strong>
                                             {t('home.facts.brand')}
                                         </n-text>
@@ -87,15 +85,15 @@ export default defineComponent({
     @media (max-width: 580px) {
         margin-block-end: 0;
     }
-    &::before {
-        content: '';
+    .facts-map {
         position: absolute;
         inset: 0;
         z-index: 1;
-        background-size: contain;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-image: url('@/assets/images/shape.png');
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        --map-dot: color-mix(in srgb, var(--text-color-3) 30%, transparent);
+        --map-dot-soft: color-mix(in srgb, var(--text-color-3) 48%, transparent);
     }
     .chat-hot {
         text-align: center;
