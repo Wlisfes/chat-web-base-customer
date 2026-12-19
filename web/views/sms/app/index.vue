@@ -3,6 +3,7 @@ import { defineComponent, h, Fragment } from 'vue'
 import { useChunkService, useColumnService } from '@/hooks'
 import { Chat, Settings, Edit } from '@vicons/carbon'
 import { useGlobal, useStore } from '@/store'
+import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
 
 export default defineComponent({
@@ -26,6 +27,25 @@ export default defineComponent({
             }
         )
 
+        /**新增短信应用**/
+        async function fetchCreateSmsApp() {
+            return feedback.fetchSmsAppResolver({
+                command: 'CREATE',
+                title: '添加短信应用',
+                onSubmit: () => fetchRefresh()
+            })
+        }
+
+        /**编辑短信应用**/
+        async function fetchUpdateSmsApp(node: Omix) {
+            return feedback.fetchSmsAppResolver({
+                command: 'UPDATE',
+                title: '编辑短信应用',
+                node,
+                onSubmit: () => fetchRefresh()
+            })
+        }
+
         return () => (
             <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
                 <common-database-search
@@ -43,7 +63,7 @@ export default defineComponent({
                     on-submit={instOptions.fetchRequest}
                 >
                     <common-database-search-function abstract>
-                        <common-base-button type="primary" icon="nest-plus">
+                        <common-base-button type="primary" icon="nest-plus" onClick={fetchCreateSmsApp}>
                             添加应用
                         </common-base-button>
                     </common-database-search-function>
@@ -81,7 +101,7 @@ export default defineComponent({
                                     is-white
                                     is-border
                                 >
-                                    <common-base-button text type="primary">
+                                    <common-base-button text type="primary" onClick={fetchCreateSmsApp}>
                                         <common-base-icon size={18} name="nest-plus"></common-base-icon>
                                         <span class="text-16 p-is-5">添加应用</span>
                                     </common-base-button>
@@ -130,7 +150,13 @@ export default defineComponent({
                                                     items={chunkOptions.value.statusOptions}
                                                 ></common-base-chunk>
                                                 <div class="flex items-center gap-x-14">
-                                                    <common-base-button text icon={Edit} icon-size={24} title="编辑"></common-base-button>
+                                                    <common-base-button
+                                                        text
+                                                        icon={Edit}
+                                                        icon-size={24}
+                                                        title="编辑"
+                                                        onClick={() => fetchUpdateSmsApp(item)}
+                                                    ></common-base-button>
                                                     <common-base-button
                                                         text
                                                         icon={Settings}
