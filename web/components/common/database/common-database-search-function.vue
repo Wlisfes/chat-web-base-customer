@@ -9,9 +9,7 @@ export default defineComponent({
     },
     setup(props, { slots }) {
         return () => (
-            <n-element class="common-database-search-function flex-1 overflow-hidden whitespace-nowrap">
-                {slots.default && slots.default()}
-            </n-element>
+            <n-element class="common-database-search-function flex-1 whitespace-nowrap">{slots.default && slots.default()}</n-element>
         )
     }
 })

@@ -100,7 +100,7 @@ export default defineComponent({
             const { columns, functions } = fetchColumnTransaction((slots.default?.() ?? []) as Array<Omix>)
 
             return (
-                <common-base-element is-white class="common-database-search flex flex-col relative overflow-hidden">
+                <common-base-element is-white class="common-database-search flex flex-col relative">
                     <common-base-header
                         title={props.title}
                         document={props.document}

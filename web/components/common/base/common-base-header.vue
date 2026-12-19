@@ -13,7 +13,7 @@ export default defineComponent({
     },
     setup(props, { slots }) {
         return () => (
-            <common-base-element class="common-base-header flex overflow-hidden">
+            <common-base-element class="common-base-header flex">
                 {props.title && (
                     <div class="flex flex-col overflow-hidden">
                         <n-h1 class="text-22 line-height-32 m-0">{props.title}</n-h1>
