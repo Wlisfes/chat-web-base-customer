@@ -104,7 +104,7 @@ export default defineComponent({
                 </common-database-search>
                 <sms-skeleton-template initialize={state.initialize}>
                     <common-base-scrollbar>
-                        <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
+                        <common-base-columns-template class="gap-16 p-16" type="auto-fill" number={400}>
                             {state.dataSource.length === 0 ? (
                                 <common-base-element
                                     class="p-14 flex flex-col gap-y-5 h-255 items-center justify-center"

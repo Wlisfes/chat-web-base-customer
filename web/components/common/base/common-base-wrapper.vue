@@ -6,6 +6,8 @@ export default defineComponent({
     props: {
         /**容器样式**/
         className: { type: String, default: 'flex flex-col flex-1 overflow-hidden' },
+        /**spin容器样式**/
+        contentClass: { type: String, default: '' },
         /**加载状态**/
         loading: { type: Boolean, default: false },
         /**初始化状态**/
@@ -24,7 +26,7 @@ export default defineComponent({
             <n-spin
                 class={`common-base-wrapper ${props.className}`}
                 style={{ '--n-opacity-spinning': props.opacity }}
-                content-class="flex flex-col flex-1 overflow-hidden"
+                content-class={`flex flex-col flex-1 overflow-hidden ${props.contentClass}`}
                 size={props.size}
                 show={props.loading}
             >
