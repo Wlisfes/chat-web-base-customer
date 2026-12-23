@@ -14,7 +14,7 @@ export default defineComponent({
                 loading={props.initialize}
                 v-slots={{ render: slots.default }}
             >
-                <common-base-columns-template class="gap-16 p-20" type="auto-fill" number={400}>
+                <common-base-columns-template class="gap-16 p-16" type="auto-fill" number={400}>
                     {Array.from({ length: 20 }, (_, index) => (
                         <common-base-element is-white is-hover>
                             <div class="flex gap-x-10 p-inline-14 p-block-14 justify-between overflow-hidden">

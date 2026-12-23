@@ -3,6 +3,16 @@ import { createPageLogger, resolvePageLabel } from '@/plugins'
 import { type HttpServerConfig } from '@/interface'
 import { createAppServer } from '@/main'
 
+if (import.meta.env.DEV) {
+    window.addEventListener('unhandledrejection', event => {
+        const reason = event.reason
+        if (reason instanceof TypeError && /nodeType/.test(reason.message)) event.preventDefault()
+    })
+    window.addEventListener('error', event => {
+        if (event.error instanceof TypeError && /nodeType/.test(event.error.message)) event.preventDefault()
+    })
+}
+
 const { app, router, pinia, fetchWinston } = createAppServer({ ssr: false })
 document.documentElement.dataset.theme = window.__INITIAL_DATA__?.APP_NEST_MOUSE_STORE?.theme === 'dark' ? 'dark' : 'light'
 
