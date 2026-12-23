@@ -45,11 +45,11 @@ export async function render(request: Request, manifest: Record<string, string[]
     const content = await renderToString(app, renderCtx)
     return {
         content,
-        links: renderPreloadLinks(renderCtx.modules, manifest),
         meta,
         state: JSON.stringify(pinia.state.value).replace(/</g, '\\u003c'),
         theme: isDarkLockedPath(route.path) || pinia.state.value.APP_NEST_MOUSE_STORE?.theme === 'dark' ? 'dark' : 'light',
-        css: `${await collectRenderCss(vite, content, renderCtx.modules)}${collect()}`,
+        css: collect(),
+        links: `${renderPreloadLinks(renderCtx.modules, manifest)}${await collectRenderCss(vite, content, renderCtx.modules)}`,
         locale: locale.value
     }
 }

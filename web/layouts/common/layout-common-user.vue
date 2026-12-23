@@ -71,13 +71,16 @@ export default defineComponent({
                         v-slots={{
                             trigger: () => (
                                 <div class="flex items-center gap-8 cursor-pointer select-none" onClick={fetchOpenCollapse}>
-                                    {utils.isEmpty(faseUser.value.avatar) ? (
-                                        <n-avatar round size={36} color="var(--primary-color)">
-                                            {String(faseUser.value.name).slice(0, 1)}
-                                        </n-avatar>
-                                    ) : (
-                                        <n-avatar round size={36} src={faseUser.value.avatar}></n-avatar>
-                                    )}
+                                    <span
+                                        class="layout-user-mark"
+                                        style={{
+                                            background: utils.isEmpty(faseUser.value.avatar)
+                                                ? 'var(--primary-color)'
+                                                : `center / cover no-repeat url(${faseUser.value.avatar})`
+                                        }}
+                                    >
+                                        {utils.isEmpty(faseUser.value.avatar) ? String(faseUser.value.name || '').slice(0, 1) : ''}
+                                    </span>
                                 </div>
                             )
                         }}
@@ -150,3 +153,18 @@ export default defineComponent({
     }
 })
 </script>
+
+<style lang="scss" scoped>
+.layout-user-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    overflow: hidden;
+}
+</style>

@@ -4,6 +4,7 @@ declare type Omix<T = Record<string, any>> = T & Record<string, any>
 declare interface Window {
     __INITIAL_DATA__?: Omix
     __INITIAL_LOCALE__?: 'cn' | 'en'
+    __cssrContext?: Record<string, { els: HTMLStyleElement[] }>
     $dialog: import('naive-ui').DialogApi
     $notification: import('naive-ui').NotificationApi
 }

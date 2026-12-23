@@ -83,6 +83,17 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.layout-client-content.n-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+
+.layout-client-content > :deep(.n-scrollbar),
+.layout-client-content > :deep(.n-scrollbar > .n-scrollbar-container) {
+    height: 100%;
+}
+
 .layout-client-content > :deep(.n-scrollbar > .n-scrollbar-rail--vertical) {
     z-index: 99;
 }

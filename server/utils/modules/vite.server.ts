@@ -69,9 +69,10 @@ export function loadWebServer(): ProductionWebServer {
 }
 
 export function fetchViteRender(html: string, opts: EntryOptions) {
-    const style = `${opts.css ?? ''}${opts.links ?? ''}`
     const theme = opts.theme === 'dark' ? 'dark' : 'light'
     const shell = theme === 'dark' ? 'background:#101014;color:rgba(255,255,255,0.82);' : 'background:#fff;color:rgb(51,54,57);'
+    const naive = opts.css ?? ''
+    const page = opts.links ?? ''
     return html
         .replace('data-theme="light"', `data-theme="${theme}"`)
         .replace('/*app-ssr-shell*/', shell)
@@ -81,5 +82,6 @@ export function fetchViteRender(html: string, opts: EntryOptions) {
         .replace('!--app-ssr-description--', opts.meta?.description ?? '')
         .replace("'<!--app--ssr-state-->'", opts.state ?? '{}')
         .replace('<!--app-ssr-locale-->', opts.locale === 'cn' ? 'cn' : 'en')
-        .replace('<!--app-ssr-style-->', style)
+        .replace('<!--app-ssr-naive-->', naive)
+        .replace('<!--app-ssr-style-->', page)
 }
