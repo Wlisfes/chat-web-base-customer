@@ -1,6 +1,7 @@
 export * from './modules/icons'
 export * from './modules/common'
 export * from './modules/theme'
+export * from './modules/theme-lock'
 export * from './modules/request'
 export * from './modules/chunk'
 export * from './modules/number'

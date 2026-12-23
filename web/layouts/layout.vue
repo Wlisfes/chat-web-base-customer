@@ -49,7 +49,7 @@ export default defineComponent({
                             </n-button>
                         </n-element>
                         <n-element class="h-full flex items-center gap-x-20 overflow-hidden">
-                            <layout-common-deploy></layout-common-deploy>
+                            <layout-common-language></layout-common-language>
                             {loggedIn.value ? (
                                 <layout-common-user></layout-common-user>
                             ) : (

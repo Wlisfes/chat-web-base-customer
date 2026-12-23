@@ -1,18 +1,22 @@
 <script lang="tsx">
-import { defineComponent, Fragment } from 'vue'
+import { computed, defineComponent, Fragment } from 'vue'
 import { useState, useProvider } from '@/hooks'
 import { fetchDialogService } from '@/plugins'
 import { useGlobal, useStore } from '@/store'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import * as utils from '@/utils'
 
 export default defineComponent({
     name: 'LayoutCommonUser',
     setup(props, ctx) {
         const router = useRouter()
+        const route = useRoute()
         const { faseUser, loggedIn, fetchLogout } = useStore(useGlobal)
         const { theme, fetchThemeUpdate } = useProvider()
         const { state, setState } = useState({ visible: false, delay: false })
+        const themeLocked = computed(
+            () => route.path === '/' || route.path.startsWith('/main/login') || route.path.startsWith('/main/register')
+        )
 
         /**异步关闭用户信息popover组件**/
         async function fetchClickoutside() {
@@ -112,24 +116,26 @@ export default defineComponent({
                                         <n-text depth="2">账户设置</n-text>
                                     </router-link>
                                 </n-list-item>
-                                <n-list-item
-                                    style={{ padding: 0 }}
-                                    onClick={() => fetchThemeUpdate(theme.value === 'dark' ? 'light' : 'dark')}
-                                >
-                                    <div class="h-24 flex items-center gap-10 p-inline-10 p-block-10">
-                                        {theme.value === 'dark' ? (
-                                            <Fragment>
-                                                <common-base-icon size={24} name="nest-light"></common-base-icon>
-                                                <n-text>浅色模式</n-text>
-                                            </Fragment>
-                                        ) : (
-                                            <Fragment>
-                                                <common-base-icon size={24} name="nest-dark"></common-base-icon>
-                                                <n-text>深色模式</n-text>
-                                            </Fragment>
-                                        )}
-                                    </div>
-                                </n-list-item>
+                                {!themeLocked.value && (
+                                    <n-list-item
+                                        style={{ padding: 0 }}
+                                        onClick={() => fetchThemeUpdate(theme.value === 'dark' ? 'light' : 'dark')}
+                                    >
+                                        <div class="h-24 flex items-center gap-10 p-inline-10 p-block-10">
+                                            {theme.value === 'dark' ? (
+                                                <Fragment>
+                                                    <common-base-icon size={24} name="nest-light"></common-base-icon>
+                                                    <n-text>浅色模式</n-text>
+                                                </Fragment>
+                                            ) : (
+                                                <Fragment>
+                                                    <common-base-icon size={24} name="nest-dark"></common-base-icon>
+                                                    <n-text>深色模式</n-text>
+                                                </Fragment>
+                                            )}
+                                        </div>
+                                    </n-list-item>
+                                )}
                             </n-list>
                             <div class="p-inline-10 p-block-10 flex flex-col p-bs-0">
                                 <common-base-button size="large" icon="nest-quit" secondary onClick={fetchCompose}>

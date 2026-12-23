@@ -18,7 +18,7 @@ export default defineComponent({
             <n-element class="layout-client-facts max-width-inline box-border">
                 {props.hot && (
                     <div class="facts-box flex flex-col items-center">
-                        {h(iconNames['skyline-shape'], { class: 'facts-map', props: { 'aria-hidden': 'true' } })}
+                        {/* {h(iconNames['skyline-shape'], { class: 'facts-map', props: { 'aria-hidden': 'true' } })} */}
                         <n-text class="chat-hot z-2 p-be-5">{t('home.facts.hot')}</n-text>
                         <h1 class="m-0 p-block-10 text-size-[var(--facts-box-title-size)] text-center max-w-960 z-2">
                             {t('home.facts.title')}

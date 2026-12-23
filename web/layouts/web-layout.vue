@@ -1,17 +1,16 @@
 <script lang="tsx">
 import { defineComponent, h, KeepAlive } from 'vue'
 import { useFullscreen } from '@vueuse/core'
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 
 export default defineComponent({
     name: 'WebLayout',
     props: {
         /**侧边栏控制**/
-        sider: { type: Boolean, default: false },
-        /**页面地址**/
-        path: { type: String, required: true }
+        sider: { type: Boolean, default: false }
     },
     setup(props) {
+        const route = useRoute()
         const { isFullscreen, toggle } = useFullscreen()
 
         return () => (
@@ -61,7 +60,7 @@ export default defineComponent({
                             native-scrollbar={false}
                             style={{ zIndex: 2 }}
                         >
-                            {props.path.startsWith('/web/sms') && <layout-common-sms-sider></layout-common-sms-sider>}
+                            {route.path.startsWith('/web/sms') && <layout-common-sms-sider></layout-common-sms-sider>}
                         </n-layout-sider>
                     )}
                     <n-layout-content

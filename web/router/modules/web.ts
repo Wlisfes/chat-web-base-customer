@@ -23,7 +23,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/sms',
         redirect: '/web/sms/home',
-        props: route => ({ sider: true, path: route.path }),
+        props: { sider: true },
         component: Layout,
         children: [
             {
@@ -79,7 +79,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/voice',
         redirect: '/web/voice/home',
-        props: route => ({ sider: true, path: route.path }),
+        props: { sider: true },
         component: Layout,
         children: [
             {
@@ -92,7 +92,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/mail',
         redirect: '/web/mail/home',
-        props: route => ({ sider: true, path: route.path }),
+        props: { sider: true },
         component: Layout,
         children: [
             {
@@ -105,7 +105,7 @@ export const webRoutes: Array<RouteRecordRaw> = [
     {
         path: '/web/whatsapp',
         redirect: '/web/whatsapp/home',
-        props: route => ({ sider: true, path: route.path }),
+        props: { sider: true },
         component: Layout,
         children: [
             {

@@ -1,5 +1,6 @@
 import { createRouter as _createRouter, createMemoryHistory, createWebHistory, type Router } from 'vue-router'
-import { useGlobal, useStore, fetchConcat } from '@/store'
+import { useGlobal, useMouse, useStore, fetchConcat } from '@/store'
+import { isDarkLockedPath } from '@/utils'
 import { clientRoutes } from '@/router/modules/client'
 import { webRoutes } from '@/router/modules/web'
 
@@ -16,7 +17,10 @@ export function createRouter(options: Omix<{ ssr: boolean }>) {
 /**Pinia 安装后再绑定守卫，store 只取一次。**/
 export function setupGuardRouter(router: Router) {
     const { fetchInitialize, loggedIn } = useStore(useGlobal)
+    const { lockTheme, unlockTheme } = useStore(useMouse)
     router.beforeEach(async to => {
+        if (isDarkLockedPath(to.path)) lockTheme('dark')
+        else unlockTheme()
         return await fetchInitialize().then(() => {
             if (to.meta.AUTH === 'AUTH' && !loggedIn.value && to.path !== '/main/login') {
                 return { path: '/main/login', replace: true }

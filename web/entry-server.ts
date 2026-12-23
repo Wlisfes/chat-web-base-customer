@@ -5,7 +5,8 @@ import { createAppServer } from '@/main'
 import { locale } from '@/i18n'
 import { isPromise } from '@/utils'
 import { createPageLogger, resolvePageLabel } from '@/plugins'
-import { useGlobal } from '@/store'
+import { useGlobal, useMouse } from '@/store'
+import { isDarkLockedPath } from '@/utils'
 import { setActivePinia } from 'pinia'
 
 export async function render(request: Request, manifest: Record<string, string[]>) {
@@ -15,6 +16,7 @@ export async function render(request: Request, manifest: Record<string, string[]
     await router.push(request.originalUrl)
     await router.isReady()
     setActivePinia(pinia)
+    if (isDarkLockedPath(router.currentRoute.value.path)) useMouse(pinia).lockTheme('dark')
     await useGlobal(pinia).fetchInitialize()
 
     const route = router.currentRoute.value

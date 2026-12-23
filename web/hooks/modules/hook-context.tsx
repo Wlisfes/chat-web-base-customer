@@ -3,6 +3,10 @@ import { Request } from 'express'
 import Cookies, { CookieSetOptions } from 'universal-cookie'
 const ctx = ref<Request>({} as Request)
 
+export function getRequestPath() {
+    return ctx.value.originalUrl || ctx.value.url || ''
+}
+
 export enum AUTH {
     /**主题存储**/
     APP_NEST_THEME = 'APP_NEST_THEME',
