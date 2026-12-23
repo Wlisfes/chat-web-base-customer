@@ -92,7 +92,7 @@ export default defineComponent({
         width: 100%;
         height: 100%;
         pointer-events: none;
-        --map-dot: color-mix(in srgb, var(--placeholder-color) 40%, transparent);
+        --map-dot: color-mix(in srgb, var(--placeholder-color) 30%, transparent);
         transition:
             color 0.3s var(--n-bezier),
             border-color 0.3s var(--n-bezier),
