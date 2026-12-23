@@ -1,4 +1,5 @@
 import { renderToString } from 'vue/server-renderer'
+import type { ViteDevServer } from 'vite'
 import { type HttpServerConfig } from '@/interface'
 import { type Request } from 'express'
 import { createAppServer } from '@/main'
@@ -7,9 +8,10 @@ import { isPromise } from '@/utils'
 import { createPageLogger, resolvePageLabel } from '@/plugins'
 import { useGlobal, useMouse } from '@/store'
 import { isDarkLockedPath } from '@/utils'
+import { collectRenderCss } from '@/utils/modules/ssr-style'
 import { setActivePinia } from 'pinia'
 
-export async function render(request: Request, manifest: Record<string, string[]>) {
+export async function render(request: Request, manifest: Record<string, string[]>, vite?: ViteDevServer) {
     const { app, router, pinia, collect, fetchWinston } = createAppServer({ request, ssr: true })
     const logger = fetchWinston()
 
@@ -46,7 +48,8 @@ export async function render(request: Request, manifest: Record<string, string[]
         links: renderPreloadLinks(renderCtx.modules, manifest),
         meta,
         state: JSON.stringify(pinia.state.value).replace(/</g, '\\u003c'),
-        css: collect(),
+        theme: isDarkLockedPath(route.path) || pinia.state.value.APP_NEST_MOUSE_STORE?.theme === 'dark' ? 'dark' : 'light',
+        css: `${await collectRenderCss(vite, content, renderCtx.modules)}${collect()}`,
         locale: locale.value
     }
 }

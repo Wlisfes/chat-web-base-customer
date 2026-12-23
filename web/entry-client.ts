@@ -4,6 +4,7 @@ import { type HttpServerConfig } from '@/interface'
 import { createAppServer } from '@/main'
 
 const { app, router, pinia, fetchWinston } = createAppServer({ ssr: false })
+document.documentElement.dataset.theme = window.__INITIAL_DATA__?.APP_NEST_MOUSE_STORE?.theme === 'dark' ? 'dark' : 'light'
 
 router.beforeResolve(async (to, from, next) => {
     if (from && !from.name) {

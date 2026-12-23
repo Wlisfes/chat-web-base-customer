@@ -1,4 +1,4 @@
-import { toRefs, computed, ref } from 'vue'
+import { toRefs, computed } from 'vue'
 import { darkTheme, lightTheme } from 'naive-ui'
 import { defineStore } from 'pinia'
 import { isDarkLockedPath, themeOverrides } from '@/utils'
@@ -8,15 +8,16 @@ import { getRequestPath, useCoutext, AUTH } from '@/hooks/modules/hook-context'
 export const useMouse = defineStore('APP_NEST_MOUSE_STORE', () => {
     const { cookies } = useCoutext()
     const currentPath = typeof window === 'undefined' ? getRequestPath() : window.location.pathname
+    const locked = isDarkLockedPath(currentPath)
     const { state, setState } = useState({
-        /**主题**/
-        theme: isDarkLockedPath(currentPath) ? 'dark' : (cookies.get(AUTH.APP_NEST_THEME) ?? 'light'),
+        /**主题。锁定页直接写入，随 SSR 状态水合，避免刷新时先按 cookie 画成浅色。**/
+        theme: locked ? 'dark' : (cookies.get(AUTH.APP_NEST_THEME) ?? 'light'),
         /**主题色**/
-        primaryColor: cookies.get(AUTH.APP_NEST_PRIMARY_COLOR) ?? '#536dfe'
+        primaryColor: cookies.get(AUTH.APP_NEST_PRIMARY_COLOR) ?? '#536dfe',
+        /**当前页是否锁定暗黑。必须进 store，客户端水合后才能继续锁住。**/
+        themeLocked: locked
     })
-    /**页面级强制主题，不写入 cookie，离开页面后恢复用户偏好。**/
-    const forcedTheme = ref<'light' | 'dark' | null>(null)
-    const activeTheme = computed(() => forcedTheme.value ?? state.theme)
+    const activeTheme = computed(() => (state.themeLocked ? 'dark' : state.theme))
 
     /**切换主题。强制主题期间只改偏好，当前页保持锁定。**/
     async function fetchThemeUpdate(theme?: 'light' | 'dark') {
@@ -27,11 +28,13 @@ export const useMouse = defineStore('APP_NEST_MOUSE_STORE', () => {
     }
 
     function lockTheme(theme: 'light' | 'dark') {
-        forcedTheme.value = theme
+        state.theme = theme
+        state.themeLocked = true
     }
 
     function unlockTheme() {
-        forcedTheme.value = null
+        state.themeLocked = false
+        state.theme = cookies.get(AUTH.APP_NEST_THEME) ?? 'light'
     }
 
     return {

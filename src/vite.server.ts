@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'fs'
+import { readdirSync, readFileSync, statSync } from 'fs'
 import { resolve } from 'path'
 import { Request } from 'express'
 import { ViteDevServer, createServer, fetchViteRender, loadWebServer } from '@server/utils'
@@ -13,18 +13,19 @@ export async function createViteServer() {
     return viteServer
 }
 
-/**web 改动不会触发 Nest 重启，按文件时间清掉 Vite SSR 缓存。**/
+/**web 改动不会触发 Nest 重启。整棵 web 目录有变化就清掉 Vite SSR 模块缓存。**/
+function webStamp(dir: string): number {
+    return readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
+        if (entry.name === 'node_modules') return total
+        const file = resolve(dir, entry.name)
+        return total + (entry.isDirectory() ? webStamp(file) : statSync(file).mtimeMs)
+    }, 0)
+}
+
 async function loadEntryServer(vite: ViteDevServer) {
-    const files = ['web/entry-server.ts', 'web/entry-client.ts', 'web/plugins/modules/logger.min.tsx']
-    const stamp = files.reduce((total, file) => total + statSync(resolve(process.cwd(), file)).mtimeMs, 0)
+    const stamp = webStamp(resolve(process.cwd(), 'web'))
     if (stamp !== entryStamp) {
-        const urls = ['/entry-server.ts', '/entry-client.ts', '/plugins/index.ts', '/plugins/modules/logger.min.tsx']
-        await Promise.all(
-            urls.map(async url => {
-                const mod = await vite.moduleGraph.getModuleByUrl(url)
-                if (mod) vite.moduleGraph.invalidateModule(mod)
-            })
-        )
+        vite.moduleGraph.invalidateAll()
         entryStamp = stamp
     }
     return vite.ssrLoadModule('/entry-server.ts')
@@ -41,6 +42,6 @@ export async function createRouteServer(request: Request) {
     const html = readFileSync(resolve(process.cwd(), 'web/index.html'), 'utf-8')
     const element = await vite.transformIndexHtml('/index.html', html)
     const loaded = await loadEntryServer(vite)
-    const options = await loaded.render(request, {})
+    const options = await loaded.render(request, {}, vite)
     return fetchViteRender(element, options)
 }

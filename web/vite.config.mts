@@ -67,7 +67,7 @@ export default defineConfig(({ mode, isSsrBuild }: ConfigEnv): UserConfig => {
                       '@better-scroll/scroll-bar',
                       '@better-scroll/shared-utils'
                   ],
-            external: ['tinymce', '@tinymce/tinymce-vue']
+            external: ['tinymce', '@tinymce/tinymce-vue', 'unocss', 'vite']
         },
         plugins: [
             vue(),

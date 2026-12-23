@@ -12,6 +12,7 @@ export interface EntryOptions {
     css: string
     state: string
     locale?: string
+    theme?: 'light' | 'dark'
     meta: {
         title?: string
         keywords?: string
@@ -69,7 +70,11 @@ export function loadWebServer(): ProductionWebServer {
 
 export function fetchViteRender(html: string, opts: EntryOptions) {
     const style = `${opts.css ?? ''}${opts.links ?? ''}`
+    const theme = opts.theme === 'dark' ? 'dark' : 'light'
+    const shell = theme === 'dark' ? 'background:#101014;color:rgba(255,255,255,0.82);' : 'background:#fff;color:rgb(51,54,57);'
     return html
+        .replace('data-theme="light"', `data-theme="${theme}"`)
+        .replace('/*app-ssr-shell*/', shell)
         .replace('<!--app-ssr-placeholder-->', opts.content ?? '')
         .replace('<!--app-ssr-title-->', opts.meta?.title ?? '')
         .replace('!--app-ssr-keywords--', opts.meta?.keywords ?? '')

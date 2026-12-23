@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
     <head>
         <meta charset="UTF-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -14,6 +14,14 @@
             #app {
                 height: 100%;
                 overflow: hidden;
+                background: #fff;
+                color: rgb(51, 54, 57);
+            }
+            html[data-theme='dark'],
+            html[data-theme='dark'] body,
+            html[data-theme='dark'] #app {
+                background: #101014;
+                color: rgba(255, 255, 255, 0.82);
             }
         </style>
         <!--app-ssr-style-->
