@@ -34,7 +34,12 @@ export async function createServer(root: string) {
         appType: 'custom',
         server: {
             middlewareMode: true,
-            hmr: { port: 24681 },
+            host: true,
+            hmr: { host: '127.0.0.1', port: 24681, clientPort: 24681 },
+            watch: {
+                usePolling: true,
+                interval: 150
+            },
             proxy: {
                 '/api': {
                     target: 'https://chat-web.lisfes.cn',

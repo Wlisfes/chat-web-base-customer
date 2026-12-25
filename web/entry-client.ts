@@ -45,6 +45,15 @@ router.beforeResolve(async (to, from, next) => {
 
 router.isReady().then(() => {
     app.mount('#app')
+    if (import.meta.hot) {
+        // KeepAlive 缓存的是旧页面实例。局部热更新只换类型，刷新时会拿到空节点。
+        import.meta.hot.on('vite:beforeUpdate', payload => {
+            const pageChanged = payload.updates?.some(update => /\/views\/.*\.vue/.test(update.path))
+            if (!pageChanged) return
+            payload.updates = payload.updates.filter(update => !/\/views\/.*\.vue/.test(update.path))
+            window.location.reload()
+        })
+    }
 })
 
 async function runHttpServer(matched: typeof router.currentRoute.value.matched, config: HttpServerConfig) {

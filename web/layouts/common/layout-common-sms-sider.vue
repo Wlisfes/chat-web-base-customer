@@ -13,9 +13,9 @@ export default defineComponent({
         const options = computed(() => [
             { label: '首页概览', key: '/web/sms/home', icon: fetchMenuIcon(ApplicationWeb) },
             { label: '短信应用', key: '/web/sms/app', icon: fetchMenuIcon(Chat) },
-            { label: '发送短信', key: '/web/sms/send', icon: fetchMenuIcon(ChatLaunch) },
             { label: '短信模板', key: '/web/sms/template', icon: fetchMenuIcon(GuiManagement) },
             { label: '号码文件', key: '/web/sms/folder', icon: fetchMenuIcon(FolderMoveTo) },
+            { label: '发送短信', key: '/web/sms/send', icon: fetchMenuIcon(ChatLaunch) },
             { label: '发送任务', key: '/web/sms/task', icon: fetchMenuIcon(TaskTools, 26) },
             { label: '发送记录', key: '/web/sms/record', icon: fetchMenuIcon(CloudDataOps) },
             { label: '发送统计', key: '/web/sms/stat', icon: fetchMenuIcon(ChartHistogram) }
