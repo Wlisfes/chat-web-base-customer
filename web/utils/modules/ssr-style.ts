@@ -13,8 +13,13 @@ function loadReset() {
     return resetCss
 }
 
+/**Vite 的 render context.modules 是 Set，不能直接当数组用。**/
+function moduleIds(modules: Iterable<string> | undefined) {
+    return modules ? [...modules] : []
+}
+
 /**生产 CSS 是按路由拆开的。首屏组件样式必须内联，不能等入口 JS 后再拉。**/
-function loadScopedCss(modules: string[]) {
+function loadScopedCss(modules: Iterable<string> | undefined) {
     const base = resolve(process.cwd(), 'build/client')
     let manifest: Record<string, string[]> = {}
     try {
@@ -23,7 +28,7 @@ function loadScopedCss(modules: string[]) {
         return ''
     }
     const seen = new Set<string>()
-    return modules
+    return moduleIds(modules)
         .flatMap(id => manifest[id.split('?')[0]] || [])
         .filter(file => file.endsWith('.css') && !seen.has(file) && seen.add(file))
         .map(file => readFileSync(resolve(base, file.replace(/^\//, '')), 'utf-8'))
@@ -37,13 +42,13 @@ export async function collectAtomicCss(html: string) {
 }
 
 /**开发态把本次渲染用到的全局样式、组件样式和原子类收成一段，随 HTML 返回。**/
-export async function collectRenderCss(vite: ViteDevServer | undefined, html: string, modules: string[] = []) {
+export async function collectRenderCss(vite: ViteDevServer | undefined, html: string, modules?: Iterable<string>) {
     const chunks: string[] = []
     if (vite) {
         const global = await readInlineCss(vite, '/styles/index.scss')
         if (global) chunks.push(global)
         const seen = new Set<string>()
-        for (const id of modules) {
+        for (const id of moduleIds(modules)) {
             const file = id.split('?')[0]
             if (!file.endsWith('.vue') || seen.has(file)) continue
             seen.add(file)

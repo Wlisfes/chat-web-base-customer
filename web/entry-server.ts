@@ -68,10 +68,11 @@ async function runHttpServer(matched: Array<{ components?: Record<string, any> |
     )
 }
 
-function renderPreloadLinks(modules: string[] | undefined, manifest: Record<string, string[]>) {
-    if (!modules?.length) return ''
+function renderPreloadLinks(modules: Iterable<string> | undefined, manifest: Record<string, string[]>) {
+    const ids = modules ? [...modules] : []
+    if (!ids.length) return ''
     const seen = new Set<string>()
-    return modules
+    return ids
         .flatMap(id => manifest[id] || [])
         .filter(file => {
             if (seen.has(file)) return false
