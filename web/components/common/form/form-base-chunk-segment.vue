@@ -25,7 +25,12 @@ export default defineComponent({
                 animated
                 tabs-padding={20}
                 tab-class="line-height-22 min-w-70 box-border"
-                tab-style={{ '--n-tab-padding': '2px 12px', '--n-font-weight-strong': 500 }}
+                tab-style={{
+                    '--n-tab-padding': '2px 12px',
+                    '--n-font-weight-strong': 500,
+                    '--n-tab-text-color-active': 'var(--n-bar-color)',
+                    '--n-tab-text-color-hover': 'var(--n-bar-color)'
+                }}
                 v-model:value={value.value}
                 on-update:value={fetchUpdate}
             >

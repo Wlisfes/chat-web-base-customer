@@ -113,7 +113,7 @@ export default defineComponent({
                     </div>
                 )
             }
-            return props.label
+            return slots.label ? slots.label() : props.label
         }
 
         return () => (
