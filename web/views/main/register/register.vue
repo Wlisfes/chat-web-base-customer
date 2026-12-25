@@ -3,6 +3,7 @@ import { defineComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18nContext } from '@/i18n'
 import { useCodeService, useFormService } from '@/hooks'
+import { fetchNotifyService } from '@/plugins'
 import { useGlobal, useStore } from '@/store'
 import * as Service from '@/api'
 
@@ -47,6 +48,7 @@ export default defineComponent({
                     })
                 } catch (error) {
                     return await setState({ loading: false, disabled: false }).then(async () => {
+                        await fetchNotifyService({ type: 'error', title: error.message })
                         return await fetchRefresh()
                     })
                 }
