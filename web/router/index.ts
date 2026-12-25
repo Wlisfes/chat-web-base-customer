@@ -14,10 +14,10 @@ export function createRouter(options: Omix<{ ssr: boolean }>) {
     })
 }
 
-/**Pinia 安装后再绑定守卫，store 只取一次。**/
-export function setupGuardRouter(router: Router) {
-    const { fetchInitialize, loggedIn } = useStore(useGlobal)
-    const { lockTheme, unlockTheme } = useStore(useMouse)
+/**Pinia 安装后再绑定守卫，store 只取一次。显式传入 pinia，避免 SSR 并发渲染拿到其他请求的 store。**/
+export function setupGuardRouter(router: Router, pinia?: Parameters<typeof useGlobal>[0]) {
+    const { fetchInitialize, loggedIn } = useStore(useGlobal, pinia)
+    const { lockTheme, unlockTheme } = useStore(useMouse, pinia)
     router.beforeEach(async to => {
         if (isDarkLockedPath(to.path)) lockTheme('dark')
         else unlockTheme()

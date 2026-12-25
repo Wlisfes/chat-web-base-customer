@@ -1,10 +1,20 @@
 import { ref } from 'vue'
+import { getActivePinia } from 'pinia'
 import { Request } from 'express'
 import Cookies, { CookieSetOptions } from 'universal-cookie'
+
+/**客户端与历史调用的回退上下文。SSR 请求绑定在各自 pinia 实例上，避免并发渲染互相覆盖。**/
 const ctx = ref<Request>({} as Request)
 
+/**读取当前请求上下文：SSR 取本次渲染 pinia 上的请求，客户端回退到模块级空对象。**/
+export function fetchResolveRequest(): Request {
+    const pinia = getActivePinia() as Omix<{ __request?: Request }> | undefined
+    return pinia?.__request ?? ctx.value
+}
+
 export function getRequestPath() {
-    return ctx.value.originalUrl || ctx.value.url || ''
+    const request = fetchResolveRequest()
+    return request.originalUrl || request.url || ''
 }
 
 export enum AUTH {
@@ -27,7 +37,8 @@ export async function fetchSetCoutext(request: Request) {
 }
 
 export function useCoutext(options: CookieSetOptions = { maxAge: 30 * 24 * 60 * 60 }) {
-    const cookies = new Cookies(ctx.value.headers?.cookie, options)
+    const request = fetchResolveRequest()
+    const cookies = new Cookies(request.headers?.cookie, options)
 
-    return { ctx, cookies, AUTH }
+    return { ctx: request, cookies, AUTH }
 }

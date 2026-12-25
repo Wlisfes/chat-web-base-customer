@@ -12,8 +12,8 @@ import { isReactive, toRaw } from 'vue'
  *   而它本身已是 reactive 代理，直接返回即可保持响应式。
  * - 普通值 / 函数：直接取 store 上的值。
  **/
-export function useStore<T extends ReturnType<typeof defineStore>>(useDataStore: T) {
-    const data = useDataStore() as ReturnType<T>
+export function useStore<T extends ReturnType<typeof defineStore>>(useDataStore: T, pinia?: Parameters<T>[0]) {
+    const data = useDataStore(pinia) as ReturnType<T>
     const refs = storeToRefs(data)
     const result = { ...data, ...refs }
     /**reactive 对象用原引用覆盖回去，避免被 storeToRefs 包成 ref 后 state.xxx 取不到值**/
