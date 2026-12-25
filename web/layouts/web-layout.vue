@@ -55,7 +55,7 @@ export default defineComponent({
                             width={240}
                             collapsed-width={64}
                             class="layout-web-sider"
-                            show-trigger="bar"
+                            show-trigger="arrow-circle"
                             collapse-mode="width"
                             native-scrollbar={false}
                             style={{ zIndex: 2 }}
