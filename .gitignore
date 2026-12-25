@@ -9,6 +9,7 @@ node_modules
 dist
 dist-ssr
 build
+.vite
 *.local
 auto-imports.d.ts
 components.d.ts

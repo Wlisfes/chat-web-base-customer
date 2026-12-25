@@ -84,4 +84,5 @@ export function fetchViteRender(html: string, opts: EntryOptions) {
         .replace('<!--app-ssr-locale-->', opts.locale === 'cn' ? 'cn' : 'en')
         .replace('<!--app-ssr-naive-->', naive)
         .replace('<!--app-ssr-style-->', page)
+        .replace('<!--app-ssr-assets-->', '')
 }

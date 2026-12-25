@@ -13,6 +13,23 @@ function loadReset() {
     return resetCss
 }
 
+/**生产 CSS 是按路由拆开的。首屏组件样式必须内联，不能等入口 JS 后再拉。**/
+function loadScopedCss(modules: string[]) {
+    const base = resolve(process.cwd(), 'build/client')
+    let manifest: Record<string, string[]> = {}
+    try {
+        manifest = JSON.parse(readFileSync(resolve(base, '.vite/ssr-manifest.json'), 'utf-8'))
+    } catch {
+        return ''
+    }
+    const seen = new Set<string>()
+    return modules
+        .flatMap(id => manifest[id.split('?')[0]] || [])
+        .filter(file => file.endsWith('.css') && !seen.has(file) && seen.add(file))
+        .map(file => readFileSync(resolve(base, file.replace(/^\//, '')), 'utf-8'))
+        .join('\n')
+}
+
 /**按本次 SSR HTML 生成原子类。**/
 export async function collectAtomicCss(html: string) {
     generator ??= createGenerator(config as UserConfig)
@@ -38,6 +55,8 @@ export async function collectRenderCss(vite: ViteDevServer | undefined, html: st
         }
     } else {
         chunks.push(loadReset())
+        const scoped = loadScopedCss(modules)
+        if (scoped) chunks.push(scoped)
     }
     const atomic = await collectAtomicCss(html)
     if (atomic) chunks.push(atomic)

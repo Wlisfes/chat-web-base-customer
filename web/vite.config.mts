@@ -83,7 +83,26 @@ export default defineConfig(({ mode, isSsrBuild }: ConfigEnv): UserConfig => {
                 exclude: [/[\\/]layouts[\\/]layout\.vue$/],
                 resolvers: [NaiveUiResolver()]
             }),
-            compression({ threshold: 10240 })
+            compression({ threshold: 10240 }),
+            {
+                name: 'ssr-critical-assets',
+                apply: 'build',
+                transformIndexHtml: {
+                    order: 'post',
+                    handler(html) {
+                        if (!html.includes('<!--app-ssr-assets-->')) return html
+                        const tags = [...html.matchAll(/<script type="module"[^>]*><\/script>|<link rel="stylesheet"[^>]*>/g)].map(
+                            match => match[0]
+                        )
+                        return html.replace(new RegExp(tags.map(tag => tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')), '').replace(
+                            '<!--app-ssr-assets-->',
+                            tags
+                                .sort((left, right) => Number(left.startsWith('<script')) - Number(right.startsWith('<script')))
+                                .join('\n        ')
+                        )
+                    }
+                }
+            }
         ]
     }
 })
