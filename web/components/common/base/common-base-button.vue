@@ -8,6 +8,8 @@ export default defineComponent({
     name: 'CommonBaseButton',
     emits: ['click'],
     props: {
+        /**内容节点默认最大高宽**/
+        full: { type: Boolean, default: false },
         /**是否表格操作按钮**/
         database: { type: Boolean, default: false },
         /**图标名称、图标节点**/
@@ -61,7 +63,7 @@ export default defineComponent({
         return () => (
             <n-button
                 {...{ ...attrs, ...buttonColorProps.value, focusable: false }}
-                class={{ 'common-base-button': true, 'element-database': props.database }}
+                class={{ 'common-base-button': true, 'element-database': props.database, 'full-content': props.full }}
                 style={{ '--n-icon-size': props.iconSize + 'px' }}
                 loading={Boolean(attrs.loading) || state.loading}
                 disabled={Boolean(attrs.disabled) || state.disabled}
@@ -75,7 +77,13 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-.common-base-button.element-database {
-    --n-icon-margin: 3px;
+.common-base-button {
+    &.full-content :deep(.n-button__content) {
+        width: 100%;
+        height: 100%;
+    }
+    &.element-database {
+        --n-icon-margin: 3px;
+    }
 }
 </style>

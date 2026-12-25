@@ -16,6 +16,12 @@ export function lighten(color: string, amount: number) {
     return `#${addLight(color.substring(0, 2), amount)}${addLight(color.substring(2, 4), amount)}${addLight(color.substring(4, 6), amount)}`
 }
 
+/**登录、注册、站点根目录固定暗黑，不跟随用户主题偏好。**/
+export function isDarkLockedPath(path: string) {
+    const pathname = path.split('?')[0].split('#')[0]
+    return pathname === '/' || pathname === '/main/login' || pathname === '/main/register'
+}
+
 export function themeOverrides(inverted: boolean, state: Omix): Omix<GlobalThemeOverrides & { common: Partial<CustomThemeCommonVars> }> {
     const lightenStr = lighten(state.primaryColor, 6)
     return {
@@ -26,7 +32,7 @@ export function themeOverrides(inverted: boolean, state: Omix): Omix<GlobalTheme
             primaryColorPressed: lightenStr,
             primaryColorSuppl: state.primaryColor,
             heightMedium: '32px',
-            CommonBodyBgColor: inverted ? '#101014' : '#f8f9ff'
+            CommonBodyBgColor: inverted ? '#101014' : '#f4f4f7'
         },
         Scrollbar: { width: '6px', height: '6px' },
         Tree: { nodeHeight: '36px' }

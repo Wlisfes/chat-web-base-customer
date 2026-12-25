@@ -1,10 +1,9 @@
-import { readdirSync, readFileSync, statSync } from 'fs'
+import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { Request } from 'express'
 import { ViteDevServer, createServer, fetchViteRender, loadWebServer } from '@server/utils'
 
 let viteServer: ViteDevServer
-let entryStamp = 0
 
 export async function createViteServer() {
     if (!viteServer) {
@@ -13,21 +12,10 @@ export async function createViteServer() {
     return viteServer
 }
 
-/**web 改动不会触发 Nest 重启。整棵 web 目录有变化就清掉 Vite SSR 模块缓存。**/
-function webStamp(dir: string): number {
-    return readdirSync(dir, { withFileTypes: true }).reduce((total, entry) => {
-        if (entry.name === 'node_modules') return total
-        const file = resolve(dir, entry.name)
-        return total + (entry.isDirectory() ? webStamp(file) : statSync(file).mtimeMs)
-    }, 0)
-}
-
+/**只丢掉 SSR 入口。invalidateAll 会把客户端模块图一起清掉，热更新就会在调度刷新时失败。**/
 async function loadEntryServer(vite: ViteDevServer) {
-    const stamp = webStamp(resolve(process.cwd(), 'web'))
-    if (stamp !== entryStamp) {
-        vite.moduleGraph.invalidateAll()
-        entryStamp = stamp
-    }
+    const entry = await vite.moduleGraph.getModuleByUrl('/entry-server.ts')
+    if (entry) vite.moduleGraph.invalidateModule(entry)
     return vite.ssrLoadModule('/entry-server.ts')
 }
 

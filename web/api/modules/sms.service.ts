@@ -177,6 +177,15 @@ export function httpBaseSmsResolveMineFile(data: Omix) {
     })
 }
 
+/**当前登录客户读取号码文件内容预览（第一列号码行）。POST /api/sms/file/mine/content**/
+export function httpBaseSmsContentMineFile(data: Omix) {
+    return request({
+        url: '/api/sms/file/mine/content',
+        method: 'POST',
+        data
+    })
+}
+
 /**当前登录客户查询号码文件，供发送页区分可用和未完成。POST /api/sms/file/mine/select**/
 export function httpBaseSmsSelectMineFile(data: Omix = {}) {
     return request({
