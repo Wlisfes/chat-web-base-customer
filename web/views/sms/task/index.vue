@@ -136,11 +136,11 @@ export default defineComponent({
         onMounted(() => refresh())
 
         const columns = [
-            { title: '任务', key: 'taskName', minWidth: 220 },
-            { title: '来源', key: 'sourceLabel', minWidth: 180 },
-            { title: '进度', key: 'progress', minWidth: 180 },
-            { title: '状态', key: 'status', minWidth: 120 },
-            { title: '创建时间', key: 'createTime', minWidth: 170 }
+            { title: '任务', key: 'taskName', width: 380 },
+            { title: '来源', key: 'sourceLabel', width: 380 },
+            { title: '进度', key: 'progress', width: 380 },
+            { title: '状态', key: 'status', width: 240 },
+            { title: '创建时间', key: 'createTime', width: 240 }
         ]
 
         function cardValue(value: number | undefined) {

@@ -1,5 +1,5 @@
 <script lang="tsx">
-import { defineComponent, ref, computed, nextTick, PropType, toRaw } from 'vue'
+import { defineComponent, ref, computed, nextTick, watch, PropType, toRaw } from 'vue'
 import { fetchWherer, isNotEmpty, isEmpty, isObject, isArray, fetchPlusNumber } from '@/utils'
 import { DataTableColumn, PaginationInfo } from 'naive-ui'
 import { useVModels, useElementSize } from '@vueuse/core'
@@ -116,6 +116,34 @@ export default defineComponent({
         const width = computed(() => {
             return faseColumns.value.reduce((a, b) => fetchPlusNumber(a, b.width ?? b.minWidth ?? 0), 0)
         })
+        /**表格是否横向溢出：只有溢出才启用固定列阴影兜底，无滚动条时不显示**/
+        const xOverflow = computed(() => width.value > tableWidth.value)
+        /**横向是否已滚动到最右端；到最右端说明内容已全部露出，无需再显示固定列阴影**/
+        const xEnd = ref(false)
+        /**兜底类名：横向溢出且未滚到最右端时启用，由组件自己控制固定列阴影**/
+        const tableClass = computed(() =>
+            [xOverflow.value ? 'common-database-x-overflow' : '', xOverflow.value && xEnd.value ? 'common-database-x-end' : '']
+                .filter(Boolean)
+                .join(' ')
+        )
+        /**表格横向滚动后同步兜底显隐，覆盖滚动条被夹回、回顶、到最右端等场景**/
+        function fetchScrollUpdate(event?: Event) {
+            const body = tableRef.value?.querySelector('.n-data-table-base-table-body .n-scrollbar-container') as HTMLElement | null
+            const head = tableRef.value?.querySelector('.n-data-table-base-table-header') as HTMLElement | null
+            if (!body && !head) return
+            const target = event?.target as HTMLElement | null
+            const maxLeft = Math.max(body ? body.scrollWidth - body.clientWidth : 0, head ? head.scrollWidth - head.clientWidth : 0)
+            const left = Math.max(body?.scrollLeft ?? 0, head?.scrollLeft ?? 0, target?.scrollLeft ?? 0)
+            const next = maxLeft > 0 && left >= maxLeft - 1
+            if (next !== xEnd.value) xEnd.value = next
+        }
+        /**容器宽度、列宽或分页变化后重新同步滚动状态**/
+        watch(
+            () => [tableWidth.value, width.value, page.value],
+            () => {
+                nextTick(() => fetchScrollUpdate())
+            }
+        )
         /**复选框选中id列表**/
         const faseSelect = computed(() => {
             return select.value.map(item => item.keyId)
@@ -316,8 +344,8 @@ export default defineComponent({
 
         return () => (
             <n-element
-                class={`common-database-container flex flex-col p-12 ${flexClass.value}`}
-                style={{ [`--common-limit-width`]: `${props.limit}px` }}
+                class={`common-database-container flex flex-col ${flexClass.value}`}
+                style={{ [`--common-limit-width`]: `${props.limit}px`, padding: 'var(--common-limit-width)' }}
             >
                 <n-card
                     class={`flex flex-col ${flexClass.value}`}
@@ -330,7 +358,11 @@ export default defineComponent({
                                 {slots.default && slots.default()}
                             </n-element>
                         )}
-                        <div ref={tableRef} class={`common-database-table-container flex flex-col ${flexClass.value}`}>
+                        <div
+                            ref={tableRef}
+                            class={`common-database-table-container flex flex-col ${flexClass.value} ${tableClass.value}`}
+                            onScroll={() => fetchScrollUpdate()}
+                        >
                             {props.showCommand && (
                                 <common-database-table-visibility
                                     show-settings={props.showSettings}
@@ -450,6 +482,7 @@ export default defineComponent({
 <style lang="scss" scoped>
 .common-database-container {
     position: relative;
+    padding: var(--common-limit-width);
     .n-element.common-database-table {
         padding: var(--common-limit-width);
         overflow: hidden;
@@ -458,6 +491,14 @@ export default defineComponent({
         }
         :deep(.n-data-table-th.chunk-command) {
             padding: 0;
+        }
+        /**naive 固定列阴影依赖内部滚动状态，窗口缩放、容器宽度变化或滚到最右后可能失步；
+         * 这里由组件按实际滚动位置兜底：横向溢出且未滚到最右端时显示，无滚动条或已到最右端时不显示**/
+        &.common-database-x-overflow:not(.common-database-x-end) {
+            :deep(.n-data-table-th--fixed-right::before),
+            :deep(.n-data-table-td--fixed-right::before) {
+                box-shadow: var(--n-box-shadow-before);
+            }
         }
         :deep(.n-data-table.n-data-table--flex-height:not(.n-data-table--single-line) .n-data-table-base-table-body) {
             .n-scrollbar-container:has(~ .n-scrollbar-rail.n-scrollbar-rail--vertical--right.n-scrollbar-rail--disabled) {

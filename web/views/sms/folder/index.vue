@@ -22,14 +22,14 @@ export default defineComponent({
                     status: undefined
                 },
                 columns: [
-                    { title: '文件名称', key: 'fileName', minWidth: 300 },
-                    { title: '状态', key: 'status', minWidth: 100 },
-                    { title: '总行数', key: 'totalCount', minWidth: 100 },
-                    { title: '有效', key: 'validCount', minWidth: 100 },
-                    { title: '无效', key: 'invalidCount', minWidth: 100 },
-                    { title: '重复', key: 'duplicateCount', minWidth: 100 },
-                    { title: '文件大小', key: 'fileSize', minWidth: 100 },
-                    { title: '上传时间', key: 'createTime', minWidth: 170 }
+                    { title: '文件名称', key: 'fileName', width: 200 },
+                    { title: '状态', key: 'status', width: 100 },
+                    { title: '总行数', key: 'totalCount', width: 100 },
+                    { title: '有效', key: 'validCount', width: 100 },
+                    { title: '无效', key: 'invalidCount', width: 100 },
+                    { title: '重复', key: 'duplicateCount', width: 100 },
+                    { title: '文件大小', key: 'fileSize', width: 100 },
+                    { title: '上传时间', key: 'createTime', width: 170 }
                 ]
             }
         )
@@ -147,7 +147,6 @@ export default defineComponent({
                     </common-database-search-column>
                 </common-database-search>
                 <common-database-table
-                    class="p-inline-16 p-block-16"
                     show-command
                     limit={state.limit}
                     total={state.total}
