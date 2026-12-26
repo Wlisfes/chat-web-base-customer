@@ -112,13 +112,13 @@ export default defineComponent({
         })
 
         const columns = [
-            { title: '号码', key: 'phone', minWidth: 150 },
-            { title: '应用', key: 'appName', minWidth: 140 },
-            { title: '模板', key: 'templateName', minWidth: 140 },
-            { title: '状态', key: 'status', minWidth: 110 },
-            { title: '状态码', key: 'statusCode', minWidth: 110 },
-            { title: '说明', key: 'message', minWidth: 180 },
-            { title: '发送时间', key: 'sendTime', minWidth: 170 }
+            { title: '号码', key: 'phone', width: 180 },
+            { title: '应用', key: 'appName', width: 180 },
+            { title: '模板', key: 'templateName', width: 180 },
+            { title: '状态', key: 'status', width: 150 },
+            { title: '状态码', key: 'statusCode', width: 150 },
+            { title: '说明', key: 'message', width: 320 },
+            { title: '发送时间', key: 'sendTime', width: 180 }
         ]
 
         return () => (
