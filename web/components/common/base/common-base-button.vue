@@ -67,7 +67,7 @@ export default defineComponent({
                 style={{ '--n-icon-size': props.iconSize + 'px' }}
                 loading={Boolean(attrs.loading) || state.loading}
                 disabled={Boolean(attrs.disabled) || state.disabled}
-                onClick={(event: MouseEvent) => emit('click', event, { done, setState: props.setState })}
+                onClick={(event: MouseEvent) => emit('click', event, { done, fetchState: done, setState: props.setState })}
             >
                 {{ icon: utils.isEmpty(props.icon) ? undefined : fetchIconRender, default: fetchContentRender }}
             </n-button>
