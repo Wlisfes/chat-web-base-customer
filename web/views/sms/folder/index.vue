@@ -2,29 +2,23 @@
 import { defineComponent } from 'vue'
 import { fetchDialogService, fetchNotifyService } from '@/plugins'
 import { fetchBytefor } from '@/utils'
-import { useChunkService, useColumnService, useState } from '@/hooks'
+import { useChunkService, useColumnService } from '@/hooks'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
 
-/** 预览标题里用的文件名：空名兜底。 */
-function readPreviewFileName(fileName: string | undefined) {
-    const name = String(fileName ?? '').trim()
-    return name || '号码文件'
-}
+/** kkFileView 在线预览入口。与 chat-web-* 其他服务同域，由云端 nginx 终止 TLS 后转发到本机容器。 */
+const KKFVIEW_ONLINE_PREVIEW_URL = 'https://chat-web-kkfileview.lisfes.cn/onlinePreview'
 
-/** 号码文件内容预览行数上限（含表头），与后端 SMS_NUMBER_FILE_PREVIEW_ROWS 保持一致。 */
-const PREVIEW_ROW_WINDOW = 500
+/** 把文件下载地址编码成 kkFileView 的 url 参数：Base64 后整体 encodeURIComponent，避免地址里的签名参数被截断。 */
+function buildKkfileviewPreviewUrl(fileUrl: string) {
+    const encoded = encodeURIComponent(fileUrl)
+    const base64 = btoa(encoded)
+    return `${KKFVIEW_ONLINE_PREVIEW_URL}?url=${encodeURIComponent(base64)}`
+}
 
 export default defineComponent({
     name: 'WebSmsFolder',
     setup() {
-        /**预览弹窗状态：加载中、数据行（已去掉表头）、是否被截断。**/
-        const { state: previewState, setState: setPreviewState } = useState({
-            loading: false,
-            rows: [] as string[],
-            truncated: false
-        })
-
         const { chunkOptions } = useChunkService(() => Service.httpBaseSmsFileEnums(), {
             immediate: true
         })
@@ -57,84 +51,17 @@ export default defineComponent({
             })
         }
 
-        /** 查询号码文件详情，附带一份新的临时下载地址。 */
-        async function fetchFileDetail(data: Omix) {
-            const { data: detail } = await Service.httpBaseSmsResolveMineFile({ keyId: data.keyId })
-            return detail ?? {}
-        }
-
-        /** 查询号码文件内容：服务端解析 xlsx 后返回第一列行（含表头），这里去掉表头只展示号码。 */
-        async function fetchFileContent(data: Omix) {
-            const { data: content } = await Service.httpBaseSmsContentMineFile({ keyId: data.keyId })
-            return {
-                rows: (content?.rows ?? []).slice(1),
-                total: content?.total ?? 0,
-                truncated: Boolean(content?.truncated)
-            }
-        }
-
-        /** 预览号码文件：先读第一列号码行，再弹窗展示。xlsx 等二进制格式浏览器无法原生渲染，由服务端解析。 */
+        /** 预览号码文件：先取临时下载地址，再交给 kkFileView 在线预览（xlsx/docx/csv/pdf 由它服务端转换）。 */
         async function fetchPreviewSmsFile(data: Omix) {
-            await setPreviewState({ loading: true, rows: [], truncated: false })
             try {
-                const content = await fetchFileContent(data)
-                await setPreviewState({ loading: false, rows: content.rows, truncated: content.truncated })
+                const { data: detail } = await Service.httpBaseSmsResolveMineFile({ keyId: data.keyId })
+                if (!detail?.fileUrl) {
+                    return await fetchNotifyService({ type: 'warning', title: '暂无可用的预览地址' })
+                }
+                window.open(buildKkfileviewPreviewUrl(detail.fileUrl), '_blank', 'noopener')
             } catch (err) {
-                await setPreviewState({ loading: false })
-                return await fetchNotifyService({ type: 'error', title: err.message || '号码文件内容加载失败' })
+                return await fetchNotifyService({ type: 'error', title: err.message || '号码文件预览失败' })
             }
-            return fetchDialogService({
-                title: readPreviewFileName(data.fileName),
-                contentClass: 'p-block-12',
-                cancel: '关闭',
-                submit: '下载文件',
-                async onSubmit(done: Function) {
-                    await fetchDownloadSmsFile(data)
-                    return await done({ visible: false })
-                },
-                content: (
-                    <common-base-element class="flex flex-col gap-y-12">
-                        <common-base-element class="flex flex-wrap items-center gap-x-20 gap-y-8 text-13">
-                            <span>总行数：{data.totalCount ?? 0}</span>
-                            <span>
-                                有效 / 无效 / 重复：
-                                {`${data.validCount ?? 0} / ${data.invalidCount ?? 0} / ${data.duplicateCount ?? 0}`}
-                            </span>
-                            <span>文件大小：{fetchBytefor(data.fileSize ?? 0)}</span>
-                            <span>上传时间：{data.createTime ?? '-'}</span>
-                        </common-base-element>
-                        {previewState.truncated && (
-                            <common-base-element class="text-13 text-gray-400">
-                                仅预览前 {PREVIEW_ROW_WINDOW} 行，完整内容请下载文件查看。
-                            </common-base-element>
-                        )}
-                        {previewState.loading ? (
-                            <common-base-element class="text-center text-gray-400 p-block-20">加载中...</common-base-element>
-                        ) : previewState.rows.length === 0 ? (
-                            <common-base-element class="text-center text-gray-400 p-block-20">文件暂无数据</common-base-element>
-                        ) : (
-                            <common-base-element class="border border-solid border-gray-200 rounded-4 max-h-[420px] overflow-auto">
-                                <table class="w-full border-collapse text-13">
-                                    <thead>
-                                        <tr>
-                                            <th class="w-16 text-left p-8 border-b border-solid border-gray-200 bg-gray-50">#</th>
-                                            <th class="text-left p-8 border-b border-solid border-gray-200 bg-gray-50">号码</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {previewState.rows.map((row, index) => (
-                                            <tr>
-                                                <td class="w-16 p-8 border-b border-solid border-gray-100 text-gray-400">{index + 1}</td>
-                                                <td class="p-8 border-b border-solid border-gray-100 break-all">{row || '-'}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </common-base-element>
-                        )}
-                    </common-base-element>
-                )
-            })
         }
 
         /** 下载号码文件：先取临时下载地址，再触发浏览器下载。 */
