@@ -1,8 +1,8 @@
 <script lang="tsx">
 import { defineComponent } from 'vue'
 import { fetchDialogService, fetchNotifyService } from '@/plugins'
-import { fetchBytefor } from '@/utils'
 import { useChunkService, useColumnService } from '@/hooks'
+import { fetchBytefor, isEmpty } from '@/utils'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
 
@@ -33,6 +33,7 @@ export default defineComponent({
                 ]
             }
         )
+
         /** 打开号码文件上传弹窗。上传成功后刷新当前列表。 */
         async function fetchUploadSmsFile() {
             return feedback.fetchSmsFileUpload({
@@ -41,37 +42,44 @@ export default defineComponent({
             })
         }
 
-        /** 预览号码文件：直接使用后端随临时下载地址配套返回的 checkUrl（kkFileView 在线预览入口）。 */
-        async function fetchPreviewSmsFile(data: Omix) {
-            try {
-                const { data: detail } = await Service.httpBaseSmsResolveMineFile({ keyId: data.keyId })
-                if (!detail?.checkUrl) {
-                    return await fetchNotifyService({ type: 'warning', title: '暂无可用的预览地址' })
+        /**下载、预览号码文件**/
+        async function fetchCheckSmsFile(e: Omix, item: Omix) {
+            return await e.fetchState({ loading: true, disabled: true }).then(async () => {
+                try {
+                    return await Service.httpBaseSmsResolveMineFile({ fileId: item.fileId }).then(async ({ data }) => {
+                        if (isEmpty(data.checkUrl)) {
+                            return await fetchNotifyService({ type: 'warning', title: '暂无可用的预览地址' })
+                        }
+                        return await e.fetchState({ loading: false, disabled: false }).then(() => {
+                            return window.open(data.checkUrl, '_blank', 'noopener')
+                        })
+                    })
+                } catch (err) {
+                    return await e.fetchState({ loading: false, disabled: false }).then(async () => {
+                        return await fetchNotifyService({ type: 'error', title: err.message })
+                    })
                 }
-                window.open(detail.checkUrl, '_blank', 'noopener')
-            } catch (err) {
-                return await fetchNotifyService({ type: 'error', title: err.message || '号码文件预览失败' })
-            }
+            })
         }
 
-        /** 下载号码文件：先取临时下载地址，再触发浏览器下载。 */
-        async function fetchDownloadSmsFile(item: Omix) {
-            try {
-                return await Service.httpBaseSmsResolveMineFile({ keyId: item.keyId }).then(async ({ data }) => {
-                    // if (!data.fileUrl) {
-                    //     return await fetchNotifyService({ type: 'warning', title: '暂无可用的下载地址' })
-                    // }
-                    // const link = document.createElement('a')
-                    // link.href = data.fileUrl
-                    // link.download = data.fileName || '号码文件'
-                    // link.target = '_blank'
-                    // link.rel = 'noopener'
-                    // link.click()
-                })
-            } catch (err) {
-                return await fetchNotifyService({ type: 'error', title: err.message || '下载失败' })
-            }
-        }
+        /**下载、预览号码文件**/
+        // async function fetchCheckSmsFile(item: Omix) {
+        //     try {
+        //         return await Service.httpBaseSmsResolveMineFile({ fileId: item.fileId }).then(async ({ data }) => {
+        //             // if (!data.fileUrl) {
+        //             //     return await fetchNotifyService({ type: 'warning', title: '暂无可用的下载地址' })
+        //             // }
+        //             // const link = document.createElement('a')
+        //             // link.href = data.fileUrl
+        //             // link.download = data.fileName || '号码文件'
+        //             // link.target = '_blank'
+        //             // link.rel = 'noopener'
+        //             // link.click()
+        //         })
+        //     } catch (err) {
+        //         return await fetchNotifyService({ type: 'error', title: err.message || '下载失败' })
+        //     }
+        // }
 
         /** 删除号码文件：二次确认后同时清理 Garage 对象与数据库记录。 */
         async function fetchDeleteSmsFile(data: Omix) {
@@ -159,10 +167,20 @@ export default defineComponent({
                         ),
                         col_command: (data: Omix) => (
                             <common-base-element class="flex items-center gap-x-10 overflow-hidden">
-                                <common-base-button text title="预览" type="info" onClick={() => fetchPreviewSmsFile(data)}>
+                                <common-base-button
+                                    text
+                                    title="预览"
+                                    type="info"
+                                    onClick={(event: MouseEvent, e: Omix) => fetchCheckSmsFile(e, { ...data })}
+                                >
                                     预览
                                 </common-base-button>
-                                <common-base-button text title="下载" type="info" onClick={() => fetchDownloadSmsFile(data)}>
+                                <common-base-button
+                                    text
+                                    title="下载"
+                                    type="info"
+                                    onClick={(event: MouseEvent, e: Omix) => fetchCheckSmsFile(e, data)}
+                                >
                                     下载
                                 </common-base-button>
                                 <common-base-button text title="删除" type="error" onClick={() => fetchDeleteSmsFile(data)}>
