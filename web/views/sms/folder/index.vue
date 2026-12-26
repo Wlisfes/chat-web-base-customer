@@ -6,16 +6,6 @@ import { useChunkService, useColumnService } from '@/hooks'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
 
-/** kkFileView 在线预览入口。与 chat-web-* 其他服务同域，由云端 nginx 终止 TLS 后转发到本机容器。 */
-const KKFVIEW_ONLINE_PREVIEW_URL = 'https://chat-web-kkfileview.lisfes.cn/onlinePreview'
-
-/** 把文件下载地址编码成 kkFileView 的 url 参数：Base64 后整体 encodeURIComponent，避免地址里的签名参数被截断。 */
-function buildKkfileviewPreviewUrl(fileUrl: string) {
-    const encoded = encodeURIComponent(fileUrl)
-    const base64 = btoa(encoded)
-    return `${KKFVIEW_ONLINE_PREVIEW_URL}?url=${encodeURIComponent(base64)}`
-}
-
 export default defineComponent({
     name: 'WebSmsFolder',
     setup() {
@@ -51,14 +41,14 @@ export default defineComponent({
             })
         }
 
-        /** 预览号码文件：先取临时下载地址，再交给 kkFileView 在线预览（xlsx/docx/csv/pdf 由它服务端转换）。 */
+        /** 预览号码文件：直接使用后端随临时下载地址配套返回的 checkUrl（kkFileView 在线预览入口）。 */
         async function fetchPreviewSmsFile(data: Omix) {
             try {
                 const { data: detail } = await Service.httpBaseSmsResolveMineFile({ keyId: data.keyId })
-                if (!detail?.fileUrl) {
+                if (!detail?.checkUrl) {
                     return await fetchNotifyService({ type: 'warning', title: '暂无可用的预览地址' })
                 }
-                window.open(buildKkfileviewPreviewUrl(detail.fileUrl), '_blank', 'noopener')
+                window.open(detail.checkUrl, '_blank', 'noopener')
             } catch (err) {
                 return await fetchNotifyService({ type: 'error', title: err.message || '号码文件预览失败' })
             }
@@ -68,15 +58,15 @@ export default defineComponent({
         async function fetchDownloadSmsFile(item: Omix) {
             try {
                 return await Service.httpBaseSmsResolveMineFile({ keyId: item.keyId }).then(async ({ data }) => {
-                    if (!data.fileUrl) {
-                        return await fetchNotifyService({ type: 'warning', title: '暂无可用的下载地址' })
-                    }
-                    const link = document.createElement('a')
-                    link.href = data.fileUrl
-                    link.download = data.fileName || '号码文件'
-                    link.target = '_blank'
-                    link.rel = 'noopener'
-                    link.click()
+                    // if (!data.fileUrl) {
+                    //     return await fetchNotifyService({ type: 'warning', title: '暂无可用的下载地址' })
+                    // }
+                    // const link = document.createElement('a')
+                    // link.href = data.fileUrl
+                    // link.download = data.fileName || '号码文件'
+                    // link.target = '_blank'
+                    // link.rel = 'noopener'
+                    // link.click()
                 })
             } catch (err) {
                 return await fetchNotifyService({ type: 'error', title: err.message || '下载失败' })
