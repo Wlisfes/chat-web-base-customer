@@ -1,5 +1,5 @@
 <script lang="tsx">
-import { defineComponent, nextTick, PropType } from 'vue'
+import { defineComponent, PropType } from 'vue'
 import { useVModels } from '@vueuse/core'
 
 export default defineComponent({
@@ -18,8 +18,8 @@ export default defineComponent({
 
         function fetchHeadComponent() {
             return (
-                <div class="flex items-center justify-between gap-x-10 overflow-hidden">
-                    <n-text depth="1" strong class="text-16">
+                <div class="flex items-center gap-x-10 overflow-hidden">
+                    <n-text depth="1" strong class="text-16 whitespace-nowrap">
                         接收号码
                     </n-text>
                     <div class="flex overflow-hidden">
