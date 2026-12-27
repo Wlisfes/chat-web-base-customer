@@ -126,18 +126,20 @@ export default defineComponent({
                                                 <span class="p-is-5">定时发送</span>
                                             </n-tab>
                                         </form-base-chunk-segment>
-                                        <form-base-date-picker
-                                            type="datetime"
-                                            clearable={false}
-                                            placement="left-start"
-                                            placeholder="请选择生效时间"
-                                            format="yyyy-MM-dd HH:mm:ss"
-                                            value-format="yyyy-MM-dd HH:mm:ss"
-                                            disabled={state.disabled}
-                                            time-picker-props={{ format: 'HH:mm:ss' }}
-                                            v-model:formatted-value={formState.value.planTime}
-                                            is-date-disabled={(time: number) => moment(time).isBefore(moment(), 'day')}
-                                        />
+                                        {['awaiting'].includes(formState.value.planType) && (
+                                            <form-base-date-picker
+                                                type="datetime"
+                                                clearable={false}
+                                                placement="left-start"
+                                                placeholder="请选择生效时间"
+                                                format="yyyy-MM-dd HH:mm:ss"
+                                                value-format="yyyy-MM-dd HH:mm:ss"
+                                                disabled={state.disabled}
+                                                time-picker-props={{ format: 'HH:mm:ss' }}
+                                                v-model:formatted-value={formState.value.planTime}
+                                                is-date-disabled={(time: number) => moment(time).isBefore(moment(), 'day')}
+                                            />
+                                        )}
                                     </div>
                                 </form-base-column>
                             </common-base-element>
