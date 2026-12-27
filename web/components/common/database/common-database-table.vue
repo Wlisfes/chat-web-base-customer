@@ -116,8 +116,9 @@ export default defineComponent({
         const width = computed(() => {
             return faseColumns.value.reduce((a, b) => fetchPlusNumber(a, b.width ?? b.minWidth ?? 0), 0)
         })
-        /**表格是否横向溢出：只有溢出才启用固定列阴影兜底，无滚动条时不显示**/
-        const xOverflow = computed(() => width.value > tableWidth.value)
+        /**表格是否横向溢出：只有溢出才启用固定列阴影兜底，无滚动条时不显示。
+         * 表格 bordered 左右各 1px 边框占用可视宽度，溢出阈值要减 2，否则内容比视口宽 1~2px 时真实有滚动条但判定不溢出**/
+        const xOverflow = computed(() => width.value > tableWidth.value - 2)
         /**横向是否已滚动到最右端；到最右端说明内容已全部露出，无需再显示固定列阴影**/
         const xEnd = ref(false)
         /**兜底类名：横向溢出且未滚到最右端时启用，由组件自己控制固定列阴影**/
@@ -126,15 +127,18 @@ export default defineComponent({
                 .filter(Boolean)
                 .join(' ')
         )
-        /**表格横向滚动后同步兜底显隐，覆盖滚动条被夹回、回顶、到最右端等场景**/
-        function fetchScrollUpdate(event?: Event) {
+        /**表格横向滚动后同步兜底显隐，覆盖滚动条被夹回、回顶、到最右端等场景。
+         * 只以表体滚动容器为准：naive 失步时表头 scrollLeft 可能被写成旧值，混合两者会误判为已到最右端**/
+        function fetchScrollUpdate() {
             const body = tableRef.value?.querySelector('.n-data-table-base-table-body .n-scrollbar-container') as HTMLElement | null
-            const head = tableRef.value?.querySelector('.n-data-table-base-table-header') as HTMLElement | null
-            if (!body && !head) return
-            const target = event?.target as HTMLElement | null
-            const maxLeft = Math.max(body ? body.scrollWidth - body.clientWidth : 0, head ? head.scrollWidth - head.clientWidth : 0)
-            const left = Math.max(body?.scrollLeft ?? 0, head?.scrollLeft ?? 0, target?.scrollLeft ?? 0)
-            const next = maxLeft > 0 && left >= maxLeft - 1
+            if (!body) return
+            const maxLeft = body.scrollWidth - body.clientWidth
+            /**首帧或数据未渲染完时还量不到真实溢出距离，保持现状不误判**/
+            if (maxLeft <= 0) {
+                if (xEnd.value) xEnd.value = false
+                return
+            }
+            const next = body.scrollLeft >= maxLeft - 1
             if (next !== xEnd.value) xEnd.value = next
         }
         /**容器宽度、列宽或分页变化后重新同步滚动状态**/
@@ -352,7 +356,7 @@ export default defineComponent({
                     content-class={`flex flex-col ${flexClass.value} p-0!`}
                     bordered={props.bordered}
                 >
-                    <n-element class={`common-database-table flex flex-col ${flexClass.value}`}>
+                    <n-element class={`common-database-table flex flex-col ${flexClass.value} ${tableClass.value}`}>
                         {slots.default && (
                             <n-element ref={headerRef} class="flex flex-col line-height-22 overflow-hidden">
                                 {slots.default && slots.default()}
@@ -360,8 +364,8 @@ export default defineComponent({
                         )}
                         <div
                             ref={tableRef}
-                            class={`common-database-table-container flex flex-col ${flexClass.value} ${tableClass.value}`}
-                            onScroll={() => fetchScrollUpdate()}
+                            class={`common-database-table-container flex flex-col ${flexClass.value}`}
+                            onScrollCapture={() => fetchScrollUpdate()}
                         >
                             {props.showCommand && (
                                 <common-database-table-visibility
