@@ -1,5 +1,5 @@
 <script lang="tsx">
-import { defineComponent, ref, computed, nextTick, watch, onUnmounted, PropType, toRaw } from 'vue'
+import { defineComponent, ref, computed, nextTick, watch, onMounted, onUnmounted, PropType, toRaw } from 'vue'
 import { fetchWherer, isNotEmpty, isEmpty, isObject, isArray, fetchPlusNumber } from '@/utils'
 import { DataTableColumn, PaginationInfo } from 'naive-ui'
 import { useVModels, useElementSize } from '@vueuse/core'
@@ -116,11 +116,9 @@ export default defineComponent({
         const tableWidth = computed(() => Math.floor(tableSize.width.value))
         /**表头配置**/
         const faseColumns = computed(() => {
-            return fetchColumnFlexWidth(
-                fetchBaseColumns(fetchColumnsCustomize(props.columns))
-                    .filter(item => item.disabled || (item.check ?? true))
-                    .map(fetchColumnRender)
-            )
+            const bases = fetchBaseColumns(fetchColumnsCustomize(props.columns))
+            const items = bases.filter(item => item.disabled || (item.check ?? true)).map(fetchColumnSlotsRender)
+            return fetchColumnFlexWidth(items)
         })
         /**最小滚动宽度：弹性列按 minWidth 计、其余按固定 width 计。
          * 列宽自适应已交给 CSS calc，这里恒为内容最小宽度，SSR 与客户端输出一致，不会随容器宽度重算**/
@@ -174,8 +172,15 @@ export default defineComponent({
                 fetchScrollUpdate()
             })
         }
+        /**scroll 不冒泡，必须在容器上用捕获监听才能收到 naive 内部滚动容器的滚动事件。
+         * 不用 TSX 的 onScrollCapture：Vue 运行时按 Capture 后缀解析，但 Events 类型未声明该属性，会产生类型报错**/
+        onMounted(() => {
+            tableRef.value?.addEventListener('scroll', fetchScrollUpdateRaf, true)
+            fetchScrollUpdate()
+        })
         onUnmounted(() => {
             if (scrollFrame) cancelAnimationFrame(scrollFrame)
+            tableRef.value?.removeEventListener('scroll', fetchScrollUpdateRaf, true)
             scrollObserver?.disconnect()
         })
         /**容器宽度、列宽或分页变化后重新同步滚动状态**/
@@ -273,7 +278,7 @@ export default defineComponent({
             return columns
         }
         /**绑定自定义列并配置原生轻量省略渲染**/
-        function fetchColumnRender(base: Omix<DataTableColumn>) {
+        function fetchColumnSlotsRender(base: Omix<DataTableColumn>) {
             const key = String(base.key ?? '')
             // 展开列、选择列由 naive-ui 渲染固定 40px，未声明宽度时补齐，避免弹性列宽计算漏算 40px 后出现横向溢出
             if (['selection', 'expand'].includes(String(base.type ?? '')) && isEmpty(base.width)) {
@@ -423,11 +428,7 @@ export default defineComponent({
                                 {slots.default && slots.default()}
                             </n-element>
                         )}
-                        <div
-                            ref={tableRef}
-                            class={`common-database-table-container flex flex-col ${flexClass.value}`}
-                            onScrollCapture={fetchScrollUpdateRaf}
-                        >
+                        <div ref={tableRef} class={`common-database-table-container flex flex-col ${flexClass.value}`}>
                             {props.showCommand && (
                                 <common-database-table-visibility
                                     show-settings={props.showSettings}
