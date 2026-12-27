@@ -1,7 +1,8 @@
 <script lang="tsx">
 import { defineComponent } from 'vue'
-import { SendAltFilled, Settings } from '@vicons/carbon'
+import { SendAltFilled, Settings, Timer, Lightning } from '@vicons/carbon'
 import { useFormService, useSelectService } from '@/hooks'
+import { moment } from '@/utils'
 import * as Service from '@/api'
 
 export default defineComponent({
@@ -36,8 +37,10 @@ export default defineComponent({
                 content: undefined,
                 /**模板ID**/
                 templateId: undefined,
-                /**发送模式**/
-                planType: undefined,
+                /**发送模式：立即发送-immediate、定时发送-awaiting**/
+                planType: 'immediate',
+                /**时区**/
+                timeZone: '',
                 /**发送时间**/
                 planTime: undefined
             }
@@ -60,7 +63,7 @@ export default defineComponent({
                     </form-base-chunk-segment>
                 </common-base-header>
                 <common-base-wrapper>
-                    <common-base-element is-white is-border class="flex flex-1 p-16 overflow-hidden">
+                    <common-base-element is-white is-border class="flex flex-1 p-16 gap-16 overflow-hidden">
                         <form-base-container
                             class="form-base-sender flex flex-1 p-6 gap-6 overflow-hidden"
                             size="medium"
@@ -71,12 +74,9 @@ export default defineComponent({
                             require-mark-placement="left"
                         >
                             <common-base-element is-white is-border class="w-320 p-16 b-rd-6 overflow-hidden">
-                                <div class="flex items-center gap-x-10 p-be-16 overflow-hidden">
-                                    <n-icon-wrapper size={32} border-radius={6}>
-                                        <common-base-icon size={20} component={<Settings />} />
-                                    </n-icon-wrapper>
-                                    <n-h3 class="m-0!">基础配置</n-h3>
-                                </div>
+                                <web-sms-send-header class="p-be-16" component={<Settings />}>
+                                    基础配置
+                                </web-sms-send-header>
                                 <form-base-column
                                     label="应用账号"
                                     path="appId"
@@ -105,6 +105,41 @@ export default defineComponent({
                                         v-model:value={formState.value.taskName}
                                     ></form-base-input>
                                 </form-base-column>
+                                <form-base-column
+                                    required
+                                    label="发送时间"
+                                    path="planType"
+                                    //rule={{ required: true, trigger: 'blur', message: '请输入任务名称' }}
+                                >
+                                    <div class="flex flex-col flex-1 gap-10 overflow-hidden">
+                                        <form-base-chunk-segment
+                                            class="max-w-286"
+                                            tab-class="line-height-26"
+                                            v-model:value={formState.value.planType}
+                                        >
+                                            <n-tab name="immediate">
+                                                <common-base-icon size={18} component={<Lightning />} />
+                                                <span class="p-is-5">立即发送</span>
+                                            </n-tab>
+                                            <n-tab name="awaiting">
+                                                <common-base-icon size={18} component={<Timer />} />
+                                                <span class="p-is-5">定时发送</span>
+                                            </n-tab>
+                                        </form-base-chunk-segment>
+                                        <form-base-date-picker
+                                            type="datetime"
+                                            clearable={false}
+                                            placement="left-start"
+                                            placeholder="请选择生效时间"
+                                            format="yyyy-MM-dd HH:mm:ss"
+                                            value-format="yyyy-MM-dd HH:mm:ss"
+                                            disabled={state.disabled}
+                                            time-picker-props={{ format: 'HH:mm:ss' }}
+                                            v-model:formatted-value={formState.value.planTime}
+                                            is-date-disabled={(time: number) => moment(time).isBefore(moment(), 'day')}
+                                        />
+                                    </div>
+                                </form-base-column>
                             </common-base-element>
                             <div class="flex flex-col flex-1 gap-6 overflow-hidden">
                                 <div class="grid-cols-2 flex-1 gap-6 overflow-hidden">
@@ -121,7 +156,7 @@ export default defineComponent({
                                 </common-base-element>
                             </div>
                         </form-base-container>
-                        {/* <common-base-element class="w-360 p-0">预览</common-base-element> */}
+                        <common-base-element class="w-360 p-0">预览</common-base-element>
                     </common-base-element>
                     <common-base-element is-white class="flex justify-center p-inline-20 p-block-16">
                         <common-base-button class="min-w-160" type="primary" size="large" icon={SendAltFilled} onClick={fetchSubmit}>
