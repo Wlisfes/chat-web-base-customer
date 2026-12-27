@@ -9,7 +9,7 @@ import * as Service from '@/api'
 export default defineComponent({
     name: 'WebSmsFolder',
     setup() {
-        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsFileEnums(), {
+        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsAppEnums(), {
             immediate: true
         })
         const { formRef, state, formState, instOptions, fetchRefresh } = useColumnService(
@@ -128,7 +128,7 @@ export default defineComponent({
                         <form-base-select
                             clearable
                             placeholder="请选择文件状态"
-                            options={chunkOptions.value.statusOptions}
+                            options={chunkOptions.value.fileStatusOptions}
                             v-model:value={formState.value.status}
                         ></form-base-select>
                     </common-database-search-column>
@@ -149,7 +149,7 @@ export default defineComponent({
                     {{
                         col_fileSize: (data: Omix) => fetchBytefor(data.fileSize),
                         col_status: (data: Omix) => (
-                            <common-base-chunk value={data.status} items={chunkOptions.value.statusOptions}></common-base-chunk>
+                            <common-base-chunk value={data.status} items={chunkOptions.value.fileStatusOptions}></common-base-chunk>
                         ),
                         col_command: (data: Omix) => (
                             <common-base-element class="min-w-160 flex items-center gap-x-10 overflow-hidden">

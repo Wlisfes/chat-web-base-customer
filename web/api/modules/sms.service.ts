@@ -44,22 +44,6 @@ export function httpBaseSmsUpdateMineApp(data: Omix) {
     })
 }
 
-/**号码文件静态枚举**/
-export function httpBaseSmsFileEnums() {
-    return request({
-        url: '/api/sms/file/enums',
-        method: 'GET'
-    })
-}
-
-/**短信模板静态枚举**/
-export function httpBaseSmsTemplateEnums() {
-    return request({
-        url: '/api/sms/template/enums',
-        method: 'GET'
-    })
-}
-
 /**当前登录客户查询自己的短信模板详情。**/
 export function httpBaseSmsTemplateResolver(data: Omix) {
     return request({
