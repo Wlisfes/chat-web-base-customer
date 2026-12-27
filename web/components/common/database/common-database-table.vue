@@ -25,7 +25,7 @@ export default defineComponent({
     ],
     props: {
         /**边距值**/
-        limit: { type: Number, default: 12 },
+        limit: { type: Number, default: 16 },
         /**分页数**/
         page: { type: Number, default: 1 },
         /**分页大小**/

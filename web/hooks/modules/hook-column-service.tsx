@@ -68,7 +68,7 @@ export function useColumnService<T extends Omix, U extends Omix, R extends Omix>
     const observer = ref(Observer<Record<string, Omix>>())
     const { state, setState } = useState({
         when: options.when ?? true,
-        limit: options.limit ?? 12,
+        limit: options.limit ?? 16,
         visible: options.visible ?? false,
         initialize: options.initialize ?? true,
         loading: options.loading ?? true,

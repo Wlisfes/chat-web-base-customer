@@ -165,7 +165,7 @@ export default defineComponent({
                             <common-base-chunk value={data.status} items={chunkOptions.value.statusOptions}></common-base-chunk>
                         ),
                         col_command: (data: Omix) => (
-                            <common-base-element class="flex items-center gap-x-10 overflow-hidden">
+                            <common-base-element class="min-w-130 flex items-center gap-x-10 overflow-hidden">
                                 <common-base-button
                                     text
                                     title="预览"
