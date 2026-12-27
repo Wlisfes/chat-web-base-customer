@@ -2,7 +2,7 @@
 import { defineComponent } from 'vue'
 import { fetchDialogService, fetchNotifyService } from '@/plugins'
 import { useChunkService, useColumnService } from '@/hooks'
-import { fetchBytefor, isEmpty } from '@/utils'
+import { fetchBytefor, fetchCheckUrlBlank, isEmpty } from '@/utils'
 import * as feedback from '@/components/sms/hooks'
 import * as Service from '@/api'
 
@@ -43,43 +43,30 @@ export default defineComponent({
         }
 
         /**下载、预览号码文件**/
-        async function fetchCheckSmsFile(e: Omix, item: Omix) {
+        async function fetchCheckMineResolver(e: Omix, item: Omix) {
             return await e.fetchState({ loading: true, disabled: true }).then(async () => {
                 try {
                     return await Service.httpBaseSmsResolveMineFile({ fileId: item.fileId }).then(async ({ data }) => {
-                        if (isEmpty(data.checkUrl)) {
-                            return await fetchNotifyService({ type: 'warning', title: '暂无可用的预览地址' })
+                        if (item.download) {
+                            if (isEmpty(data.fileUrl)) {
+                                return await fetchNotifyService({ type: 'warning', title: '暂无可用的下载地址' })
+                            }
+                            return await fetchCheckUrlBlank('download', data.fileUrl)
+                        } else if (item.check) {
+                            if (isEmpty(data.checkUrl)) {
+                                return await fetchNotifyService({ type: 'warning', title: '暂无可用的预览地址' })
+                            }
+                            return await fetchCheckUrlBlank('check', data.checkUrl)
                         }
-                        return await e.fetchState({ loading: false, disabled: false }).then(() => {
-                            return window.open(data.checkUrl, '_blank', 'noopener')
-                        })
+                        return await fetchNotifyService({ type: 'error', title: '无操作方式' })
                     })
                 } catch (err) {
-                    return await e.fetchState({ loading: false, disabled: false }).then(async () => {
-                        return await fetchNotifyService({ type: 'error', title: err.message })
-                    })
+                    return await fetchNotifyService({ type: 'error', title: err.message })
+                } finally {
+                    return await e.fetchState({ loading: false, disabled: false })
                 }
             })
         }
-
-        /**下载、预览号码文件**/
-        // async function fetchCheckSmsFile(item: Omix) {
-        //     try {
-        //         return await Service.httpBaseSmsResolveMineFile({ fileId: item.fileId }).then(async ({ data }) => {
-        //             // if (!data.fileUrl) {
-        //             //     return await fetchNotifyService({ type: 'warning', title: '暂无可用的下载地址' })
-        //             // }
-        //             // const link = document.createElement('a')
-        //             // link.href = data.fileUrl
-        //             // link.download = data.fileName || '号码文件'
-        //             // link.target = '_blank'
-        //             // link.rel = 'noopener'
-        //             // link.click()
-        //         })
-        //     } catch (err) {
-        //         return await fetchNotifyService({ type: 'error', title: err.message || '下载失败' })
-        //     }
-        // }
 
         /** 删除号码文件：二次确认后同时清理 Garage 对象与数据库记录。 */
         async function fetchDeleteSmsFile(data: Omix) {
@@ -165,12 +152,12 @@ export default defineComponent({
                             <common-base-chunk value={data.status} items={chunkOptions.value.statusOptions}></common-base-chunk>
                         ),
                         col_command: (data: Omix) => (
-                            <common-base-element class="min-w-130 flex items-center gap-x-10 overflow-hidden">
+                            <common-base-element class="min-w-160 flex items-center gap-x-10 overflow-hidden">
                                 <common-base-button
                                     text
                                     title="预览"
                                     type="info"
-                                    onClick={(event: MouseEvent, e: Omix) => fetchCheckSmsFile(e, { ...data })}
+                                    onClick={(event: MouseEvent, e: Omix) => fetchCheckMineResolver(e, { check: true, ...data })}
                                 >
                                     预览
                                 </common-base-button>
@@ -178,7 +165,7 @@ export default defineComponent({
                                     text
                                     title="下载"
                                     type="info"
-                                    onClick={(event: MouseEvent, e: Omix) => fetchCheckSmsFile(e, data)}
+                                    onClick={(event: MouseEvent, e: Omix) => fetchCheckMineResolver(e, { download: true, ...data })}
                                 >
                                     下载
                                 </common-base-button>
