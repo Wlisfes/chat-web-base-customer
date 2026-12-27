@@ -8,7 +8,7 @@ import * as Service from '@/api'
 export default defineComponent({
     name: 'WebSmsTemplate',
     setup() {
-        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsTemplateEnums(), {
+        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsAppEnums(), {
             immediate: true
         })
         const { formRef, state, formState, instOptions, fetchRefresh } = useColumnService(
@@ -97,7 +97,7 @@ export default defineComponent({
                         <form-base-select
                             clearable
                             placeholder="请选择审核状态"
-                            options={chunkOptions.value.auditOptions}
+                            options={chunkOptions.value.templateAuditOptions}
                             v-model:value={formState.value.audit}
                         ></form-base-select>
                     </common-database-search-column>
@@ -151,7 +151,7 @@ export default defineComponent({
                                             <div class="flex gap-x-14 items-center justify-between p-inline-14 p-be-14">
                                                 <common-base-chunk
                                                     value={item.audit}
-                                                    items={chunkOptions.value.auditOptions}
+                                                    items={chunkOptions.value.templateAuditOptions}
                                                 ></common-base-chunk>
                                                 <div class="flex items-center gap-x-14">
                                                     <common-base-button

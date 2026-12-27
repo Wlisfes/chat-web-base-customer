@@ -58,7 +58,7 @@ export default defineComponent({
 .web-sms-send-manual {
     position: relative;
     :deep(.n-input-wrapper) {
-        resize: none;
+        resize: none !important;
     }
 }
 </style>

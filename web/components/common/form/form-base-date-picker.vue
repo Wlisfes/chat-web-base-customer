@@ -18,7 +18,11 @@ export default defineComponent({
         /**加载状态**/
         loading: { type: Boolean, default: false },
         /**快捷方式**/
-        functions: { type: Array as PropType<Array<'近1小时' | '近3小时' | '近24小时' | '近3天' | '近7天' | '近30天'>>, default: () => [] }
+        functions: { type: Array as PropType<Array<'近1小时' | '近3小时' | '近24小时' | '近3天' | '近7天' | '近30天'>>, default: () => [] },
+        /**禁用日期，返回 true 的日期不可选**/
+        isDateDisabled: { type: Function as PropType<(time: number) => boolean> },
+        /**禁用时间**/
+        isTimeDisabled: { type: Function as PropType<(time: number) => boolean> }
     },
     setup(props, { emit, slots }) {
         const { startTime, endTime } = useVModels(props, emit)
@@ -64,7 +68,12 @@ export default defineComponent({
                 )
             }
             return (
-                <n-date-picker class="form-base-date-picker w-full" type={props.type}>
+                <n-date-picker
+                    class="form-base-date-picker w-full"
+                    type={props.type}
+                    is-date-disabled={props.isDateDisabled}
+                    is-time-disabled={props.isTimeDisabled}
+                >
                     {{
                         'date-icon': () => (
                             <common-internal-loading

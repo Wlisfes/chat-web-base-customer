@@ -20,7 +20,7 @@ export default defineComponent({
 
         return () => (
             <n-tabs
-                class="form-base-chunk-segment"
+                class="form-base-chunk-segment select-none"
                 type="segment"
                 animated
                 tabs-padding={20}
