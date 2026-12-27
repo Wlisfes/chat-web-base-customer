@@ -61,6 +61,17 @@ export function fetchContentDispositionFileName(disposition: string | undefined,
     return plain?.trim() || fallback
 }
 
+/**把接口返回的文件保存到本地。blob 和 arraybuffer 都转成可下载对象。 */
+export function fetchDownloadFile(data: Blob | ArrayBuffer, fileName: string) {
+    const file = data instanceof Blob ? data : new Blob([data])
+    const url = URL.createObjectURL(file)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fileName
+    link.click()
+    URL.revokeObjectURL(url)
+}
+
 /**文件地址预览、下载组合函数**/
 export async function fetchCheckUrlBlank(type: 'check' | 'download', url: string, target: '_self' | '_blank' = '_blank') {
     if (['download'].includes(type)) {
