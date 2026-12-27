@@ -365,7 +365,7 @@ export default defineComponent({
                         <div
                             ref={tableRef}
                             class={`common-database-table-container flex flex-col ${flexClass.value}`}
-                            onScrollCapture={() => fetchScrollUpdate()}
+                            //onScrollCapture={() => fetchScrollUpdate()}
                         >
                             {props.showCommand && (
                                 <common-database-table-visibility
