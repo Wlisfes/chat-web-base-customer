@@ -85,5 +85,9 @@ export default defineComponent({
     &.element-database {
         --n-icon-margin: 3px;
     }
+    &.n-button--loading :deep(.n-button__icon) {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
 }
 </style>

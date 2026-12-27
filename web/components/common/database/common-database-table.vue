@@ -1,9 +1,9 @@
 <script lang="tsx">
-import { defineComponent, ref, computed, nextTick, watch, PropType, toRaw } from 'vue'
+import { defineComponent, ref, computed, nextTick, watch, onUnmounted, PropType, toRaw } from 'vue'
 import { fetchWherer, isNotEmpty, isEmpty, isObject, isArray, fetchPlusNumber } from '@/utils'
 import { DataTableColumn, PaginationInfo } from 'naive-ui'
 import { useVModels, useElementSize } from '@vueuse/core'
-import { useState } from '@/hooks'
+import { useState, useCoutext } from '@/hooks'
 
 export default defineComponent({
     name: 'CommonDatabaseTable',
@@ -83,8 +83,18 @@ export default defineComponent({
         const headerRef = ref<Omix<{ $el: HTMLElement }>>()
         const tableRef = ref<HTMLElement>()
         const { data, page, size, initialize, loading, select, customize } = useVModels(props)
+        /**操作列首帧宽度。真实宽度由隐藏量测组件量出（按钮组 104 + 单元格左右 8px padding = 120），
+         * 但 SSR 与客户端首帧拿不到布局结果，必须用稳定值：120 与真实值一致，不会像 86 那样量测后跳变。
+         * 量测结果持久化到 cookie（SSR 从请求头读、客户端从 document.cookie 读，两端同源）供其他按钮组数量的页面使用**/
+        const { cookies } = useCoutext()
+        const COMMAND_WIDTH_KEY = 'APP_NEST_TABLE_COMMAND_WIDTH'
+        const COMMAND_WIDTH_DEFAULT = 120
+        function fetchStorageCommandWidth() {
+            const value = Number(cookies.get(COMMAND_WIDTH_KEY))
+            return Number.isFinite(value) && value > 0 ? value : COMMAND_WIDTH_DEFAULT
+        }
         const { state } = useState({
-            width: 86,
+            width: fetchStorageCommandWidth(),
             // 提示框最大 640px，同时按视口收缩，避免内容过长时顶出屏幕；超出部分在提示框内滚动。
             TABLE_ELLIPSIS: {
                 tooltip: {
@@ -112,36 +122,76 @@ export default defineComponent({
                     .map(fetchColumnRender)
             )
         })
-        /**最小滚动宽度**/
+        /**最小滚动宽度：弹性列按 minWidth 计、其余按固定 width 计。
+         * 列宽自适应已交给 CSS calc，这里恒为内容最小宽度，SSR 与客户端输出一致，不会随容器宽度重算**/
         const width = computed(() => {
-            return faseColumns.value.reduce((a, b) => fetchPlusNumber(a, b.width ?? b.minWidth ?? 0), 0)
+            return faseColumns.value.reduce((a, b) => {
+                const value = b.minWidth ?? (typeof b.width === 'number' ? b.width : 0)
+                return fetchPlusNumber(a, value)
+            }, 0)
         })
-        /**表格是否横向溢出：只有溢出才启用固定列阴影兜底，无滚动条时不显示**/
-        const xOverflow = computed(() => width.value > tableWidth.value)
-        /**横向是否已滚动到最右端；到最右端说明内容已全部露出，无需再显示固定列阴影**/
+        /**横向是否真的可滚动、是否已滚到最右端。完全以表体滚动容器的实际尺寸为准，
+         * 不能用容器宽度估算：ResizeObserver 与滚动条状态会滞后一帧，窗口拖宽后会出现"没有横向滚动条却还挂着阴影"**/
+        const xScrollable = ref(false)
         const xEnd = ref(false)
-        /**兜底类名：横向溢出且未滚到最右端时启用，由组件自己控制固定列阴影**/
-        const tableClass = computed(() =>
-            [xOverflow.value ? 'common-database-x-overflow' : '', xOverflow.value && xEnd.value ? 'common-database-x-end' : '']
-                .filter(Boolean)
-                .join(' ')
-        )
-        /**表格横向滚动后同步兜底显隐，覆盖滚动条被夹回、回顶、到最右端等场景**/
-        function fetchScrollUpdate(event?: Event) {
+        /**兜底类名：只有实际存在横向滚动距离且未滚到最右端时，才由组件开启固定列阴影**/
+        const tableClass = computed(() => (xScrollable.value && !xEnd.value ? 'common-database-x-overflow' : ''))
+        /**表格横向滚动后同步兜底显隐，覆盖滚动条被夹回、回顶、到最右端等场景。
+         * 只以表体滚动容器为准：naive 失步时表头 scrollLeft 可能被写成旧值，混合两者会误判为已到最右端**/
+        function fetchScrollUpdate() {
             const body = tableRef.value?.querySelector('.n-data-table-base-table-body .n-scrollbar-container') as HTMLElement | null
-            const head = tableRef.value?.querySelector('.n-data-table-base-table-header') as HTMLElement | null
-            if (!body && !head) return
-            const target = event?.target as HTMLElement | null
-            const maxLeft = Math.max(body ? body.scrollWidth - body.clientWidth : 0, head ? head.scrollWidth - head.clientWidth : 0)
-            const left = Math.max(body?.scrollLeft ?? 0, head?.scrollLeft ?? 0, target?.scrollLeft ?? 0)
-            const next = maxLeft > 0 && left >= maxLeft - 1
+            fetchScrollBind(body)
+            if (!body) return
+            const maxLeft = body.scrollWidth - body.clientWidth
+            /**1px 容差：bordered 左右各 1px 边框造成的亚像素抖动不该算作可滚动**/
+            const scrollable = maxLeft > 1
+            if (scrollable !== xScrollable.value) xScrollable.value = scrollable
+            const next = scrollable && body.scrollLeft >= maxLeft - 1
             if (next !== xEnd.value) xEnd.value = next
+            /**同步落地类名：等 Vue 更新队列再 patch 会晚一帧，窗口刚拖宽时会出现"无滚动条却还挂着阴影"**/
+            const element = tableRef.value?.parentElement
+            element?.classList.toggle('common-database-x-overflow', xScrollable.value && !xEnd.value)
         }
+        /**ResizeObserver 在布局完成后、绘制前回调，是窗口拖宽时最早能拿到真实滚动状态的时机；
+         * 直接观察表体滚动容器与内容层，绕开 Vue 更新队列，避免"没有横向滚动条却还挂着阴影"的残留帧**/
+        let scrollObserver: ResizeObserver | null = null
+        let observedBody: Element | null = null
+        function fetchScrollBind(body: HTMLElement | null) {
+            if (!body || body === observedBody || typeof ResizeObserver === 'undefined') return
+            observedBody = body
+            if (!scrollObserver) scrollObserver = new ResizeObserver(() => fetchScrollUpdate())
+            scrollObserver.disconnect()
+            scrollObserver.observe(body)
+            const content = body.querySelector('.n-scrollbar-content')
+            if (content) scrollObserver.observe(content)
+        }
+        /**滚动事件按帧节流，每帧最多一次轻量 DOM 读取，且状态未变化时不会触发组件更新**/
+        let scrollFrame = 0
+        function fetchScrollUpdateRaf() {
+            if (scrollFrame) return
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = 0
+                fetchScrollUpdate()
+            })
+        }
+        onUnmounted(() => {
+            if (scrollFrame) cancelAnimationFrame(scrollFrame)
+            scrollObserver?.disconnect()
+        })
         /**容器宽度、列宽或分页变化后重新同步滚动状态**/
         watch(
             () => [tableWidth.value, width.value, page.value],
             () => {
                 nextTick(() => fetchScrollUpdate())
+            }
+        )
+        /**量测宽度变化后写回 cookie；服务端下一次渲染即可按真实宽度出首帧**/
+        watch(
+            () => state.width,
+            value => {
+                if (typeof window !== 'undefined' && Number.isFinite(value) && value > 0) {
+                    cookies.set(COMMAND_WIDTH_KEY, String(value))
+                }
             }
         )
         /**复选框选中id列表**/
@@ -180,30 +230,45 @@ export default defineComponent({
                             : source?.skeleton === 'form'
                               ? undefined
                               : SKELETON_WIDTHS[index % SKELETON_WIDTHS.length]
+                    /**展开真实列配置，只覆盖表头与单元格的骨架渲染：宽度、minWidth、fixed、className 等与真实阶段完全同源，
+                     * initialize 翻转或弹性列按容器宽重算时两阶段同步，操作列不会出现宽度差或 8px 位移。
+                     * 但必须关掉省略渲染：naive 会套一层 inline-block 的 .n-ellipsis 按内容收缩，
+                     * 骨架块跟着缩成文字宽度（28~56px），灰条永远撑不满单元格。
+                     * command 的 chunk-command 类名也要去掉：真实表头靠它把 th padding 归零、改由内部容器补边距，
+                     * 骨架表头没有内部容器，留着类名会让灰条贴边、比其它表头少 8px 边距**/
                     return {
-                        key: item.key,
-                        width: item.width,
-                        minWidth: item.minWidth,
-                        align: item.align,
-                        fixed: item.fixed,
+                        ...item,
                         className: item.key === 'command' ? undefined : item.className,
-                        title: () => fetchSkeleton(title, item.key === 'command' ? '100%' : undefined),
+                        ellipsis: undefined,
+                        ellipsisComponent: undefined,
+                        title: () => fetchSkeleton(title),
                         render: () => fetchSkeleton(skeletonWidth ? title : '请选择', skeletonWidth, props.colsRowHeight)
                     }
                 })
         })
-        /**仅 minWidth 列平分剩余宽度，写入真实 width 保证不低于 minWidth**/
+        /**弹性列宽度交给 CSS：以 minWidth 保底，再把表格相对最小滚动宽度多出的部分平分给所有弹性列。
+         * 不能用 JS 按容器宽算 width：SSR 首帧拿不到容器宽度，只能输出 minWidth 之和，
+         * 宽屏下 naive 的 table-layout: fixed 会把所有列（含固定操作列）按比例拉伸，
+         * 等 ResizeObserver 量到容器宽度再重算一次，骨架屏就会出现多次宽度变化。
+         * 100cqw 由表格容器上的 container-type: inline-size 提供，减 2px 是 bordered 左右边框；
+         * calc 让浏览器在首次绘制就完成分配，服务端与客户端输出完全相同的列配置。
+         * 容器比最小宽度窄时 calc 结果小于 minWidth，col 的 min-width 兜底，由 scroll-x 产生横向滚动**/
         function fetchColumnFlexWidth(columns: Array<Omix<DataTableColumn>>) {
             if (props.virtualScrollX) return columns
-            const flexColumns = columns.filter(item => isEmpty(item.width) && isNotEmpty(item.minWidth))
-            if (flexColumns.length === 0) return columns
             const minTotal = columns.reduce((total, item) => fetchPlusNumber(total, item.width ?? item.minWidth ?? 0), 0)
-            // n-data-table 固定开启 bordered，左右各 1px 边框占用可视宽度，需扣除，否则内容比视口宽 2px 导致常驻横向滚动条
-            const extra = Math.max(0, tableWidth.value - 2 - minTotal)
-            const base = Math.floor(extra / flexColumns.length)
-            const rest = extra - base * flexColumns.length
-            flexColumns.forEach((item, index) => {
-                item.width = fetchPlusNumber(item.minWidth, index === flexColumns.length - 1 ? base + rest : base)
+            const flexColumns = columns.filter(item => isEmpty(item.width) && isNotEmpty(item.minWidth))
+            /**没有弹性列时也必须让一列吸收剩余宽度，否则 table-layout: fixed 仍会按比例拉伸所有固定列**/
+            const absorb = (minWidth: number, count: number) => `calc(${minWidth}px + (100cqw - 2px - ${minTotal}px) / ${count})`
+            if (flexColumns.length === 0) {
+                const absorber = [...columns].reverse().find(item => isEmpty(item.fixed) && item.key !== 'settings')
+                if (absorber && typeof absorber.width === 'number') {
+                    absorber.minWidth = absorber.width
+                    absorber.width = absorb(absorber.width, 1)
+                }
+                return columns
+            }
+            flexColumns.forEach(item => {
+                item.width = absorb(item.minWidth as number, flexColumns.length)
             })
             return columns
         }
@@ -352,7 +417,7 @@ export default defineComponent({
                     content-class={`flex flex-col ${flexClass.value} p-0!`}
                     bordered={props.bordered}
                 >
-                    <n-element class={`common-database-table flex flex-col ${flexClass.value}`}>
+                    <n-element class={`common-database-table flex flex-col ${flexClass.value} ${tableClass.value}`}>
                         {slots.default && (
                             <n-element ref={headerRef} class="flex flex-col line-height-22 overflow-hidden">
                                 {slots.default && slots.default()}
@@ -360,8 +425,8 @@ export default defineComponent({
                         )}
                         <div
                             ref={tableRef}
-                            class={`common-database-table-container flex flex-col ${flexClass.value} ${tableClass.value}`}
-                            onScroll={() => fetchScrollUpdate()}
+                            class={`common-database-table-container flex flex-col ${flexClass.value}`}
+                            onScrollCapture={fetchScrollUpdateRaf}
                         >
                             {props.showCommand && (
                                 <common-database-table-visibility
@@ -480,6 +545,10 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+/**为列宽的 cqw 表达式提供容器宽度基准，让浏览器在首帧就能按容器宽度分配弹性列**/
+.common-database-table-container {
+    container-type: inline-size;
+}
 .common-database-container {
     position: relative;
     padding: var(--common-limit-width);
@@ -492,8 +561,14 @@ export default defineComponent({
         :deep(.n-data-table-th.chunk-command) {
             padding: 0;
         }
-        /**naive 固定列阴影依赖内部滚动状态，窗口缩放、容器宽度变化或滚到最右后可能失步；
-         * 这里由组件按实际滚动位置兜底：横向溢出且未滚到最右端时显示，无滚动条或已到最右端时不显示**/
+        /**默认关掉 naive 动态注入的固定列阴影，改由组件按实际滚动状态控制：
+         * naive 的注入/移除可能在窗口缩放、滚动到最右或水合后失步，无滚动条时残留阴影。
+         * 同时去掉 transition，避免窗口拖宽后阴影还渐变残留 0.2s**/
+        :deep(.n-data-table-th--fixed-right::before),
+        :deep(.n-data-table-td--fixed-right::before) {
+            box-shadow: none;
+            transition: none;
+        }
         &.common-database-x-overflow:not(.common-database-x-end) {
             :deep(.n-data-table-th--fixed-right::before),
             :deep(.n-data-table-td--fixed-right::before) {
