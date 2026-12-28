@@ -55,7 +55,7 @@ export default defineComponent({
         }
 
         return () => (
-            <common-base-element class="flex flex-col absolute inset-0 overflow-hidden">
+            <web-sms-send-container class="flex flex-col overflow-hidden">
                 <common-base-header is-white title="创建任务" class="p-inline-20 p-block-16 gap-x-16">
                     <form-base-chunk-segment v-model:value={formState.value.type}>
                         <n-tab name="common">常规短信</n-tab>
@@ -63,7 +63,7 @@ export default defineComponent({
                     </form-base-chunk-segment>
                 </common-base-header>
                 <common-base-wrapper>
-                    <common-base-element is-white is-border class="flex flex-1 p-16 gap-16 overflow-hidden">
+                    <common-base-element is-white is-border class="send-wrapper flex flex-1 p-16 gap-16 overflow-hidden">
                         <form-base-container
                             class="form-base-sender flex flex-1 p-6 gap-6 overflow-hidden"
                             size="medium"
@@ -144,7 +144,7 @@ export default defineComponent({
                                 </form-base-column>
                             </common-base-element>
                             <div class="flex flex-col flex-1 gap-6 overflow-hidden">
-                                <div class="grid-cols-2 flex-1 gap-6 overflow-hidden">
+                                <div class="send-center grid-cols-2 flex-1 gap-6 overflow-hidden">
                                     <web-sms-send-receive
                                         v-model:formState={formState.value}
                                         file-options={fileOptions.dataSource.value}
@@ -158,7 +158,7 @@ export default defineComponent({
                                 </common-base-element>
                             </div>
                         </form-base-container>
-                        <common-base-element class="w-360 p-0">预览</common-base-element>
+                        <common-base-element class="check-wrapper w-360 p-0">预览</common-base-element>
                     </common-base-element>
                     <common-base-element is-white class="flex justify-center p-inline-20 p-block-16">
                         <common-base-button class="min-w-160" type="primary" size="large" icon={SendAltFilled} onClick={fetchSubmit}>
@@ -166,7 +166,7 @@ export default defineComponent({
                         </common-base-button>
                     </common-base-element>
                 </common-base-wrapper>
-            </common-base-element>
+            </web-sms-send-container>
         )
     }
 })
