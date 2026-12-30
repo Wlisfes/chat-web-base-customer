@@ -34,7 +34,7 @@ export default defineComponent({
         }
 
         return () => (
-            <common-base-element is-white is-border class="web-sms-send-receive min-h-360 b-rd-6 overflow-hidden">
+            <common-base-element is-white is-border class="web-sms-send-receive min-h-320 b-rd-6 overflow-hidden">
                 <form-base-column class="h-full" required path="appKeyId" v-slots={{ label: fetchHeadComponent }}>
                     {['manual'].includes(formState.value.fileType) ? (
                         <web-sms-send-manual v-model:formState={formState.value}></web-sms-send-manual>
