@@ -8,12 +8,16 @@ import * as Service from '@/api'
 export default defineComponent({
     name: 'WebSmsSender',
     setup() {
-        /**已激活的应用账号**/
-        const appOptions = useSelectService(() => Service.httpBaseSmsSelectMineApp({ status: 'active' }), {
+        /**应用账号**/
+        const appOptions = useSelectService(() => Service.httpBaseSmsSelectMineApp(), {
             immediate: true
         })
-        /**已校验的号码文件**/
-        const fileOptions = useSelectService(() => Service.httpBaseSmsSelectMineFile({ status: 'validated' }), {
+        /**号码文件**/
+        const fileOptions = useSelectService(() => Service.httpBaseSmsSelectMineFile(), {
+            immediate: true
+        })
+        /**短信模板**/
+        const templateOptions = useSelectService(() => Service.httpBaseSmsSelectMineTemplate(), {
             immediate: true
         })
         const { formState, formRef, state, setState, setForm, fetchReste, fetchValidater } = useFormService({
@@ -31,9 +35,11 @@ export default defineComponent({
                 /**号码文件ID列表**/
                 fileKeys: ['o8eeDwfyKpDF8Fp1', 'Ko6A9i9dUUL7dehC', '4d49b8dc-d8f3-4dcb-9dce-d413217146d7'],
                 /**短信类型：自定义短信-customize、模板短信-template**/
-                contentType: 'customize',
-                /**发送内容**/
-                content: undefined,
+                contentType: 'template',
+                /**text内容**/
+                textContent: undefined,
+                /**html内容**/
+                htmlContent: undefined,
                 /**模板ID**/
                 templateId: undefined,
                 /**发送模式：立即发送-immediate、定时发送-awaiting**/
@@ -55,12 +61,7 @@ export default defineComponent({
 
         return () => (
             <web-sms-send-container class="flex flex-col overflow-hidden">
-                <common-base-header is-white title="创建任务" class="p-inline-20 p-block-16 gap-x-16">
-                    {/* <form-base-chunk-segment v-model:value={formState.value.type}>
-                        <n-tab name="common">常规短信</n-tab>
-                        <n-tab name="marketing">营销短信</n-tab>
-                    </form-base-chunk-segment> */}
-                </common-base-header>
+                <common-base-header is-white title="创建任务" class="p-inline-20 p-block-16 gap-x-16"></common-base-header>
                 <common-base-wrapper>
                     <common-base-element is-white is-border class="send-wrapper flex flex-1 p-16 gap-16 overflow-hidden">
                         <form-base-container
@@ -78,7 +79,10 @@ export default defineComponent({
                                     v-model:formState={formState.value}
                                     file-options={fileOptions.dataSource.value}
                                 ></web-sms-send-receive>
-                                <web-sms-send-wrapper v-model:formState={formState.value}></web-sms-send-wrapper>
+                                <web-sms-send-wrapper
+                                    v-model:formState={formState.value}
+                                    template-options={templateOptions.dataSource.value}
+                                ></web-sms-send-wrapper>
                             </div>
                         </form-base-container>
                         <common-base-element class="check-wrapper w-300 p-0">预览</common-base-element>

@@ -18,11 +18,10 @@ export function httpBaseSmsColumnMineApp(data: Omix) {
 }
 
 /**当前登录客户的短信应用下拉。客户身份由 token 解析，不传 userKeyId。**/
-export function httpBaseSmsSelectMineApp(data: Omix = {}) {
+export function httpBaseSmsSelectMineApp() {
     return request({
         url: '/api/sms/app/mine/select',
-        method: 'POST',
-        data
+        method: 'POST'
     })
 }
 
@@ -81,11 +80,10 @@ export function httpBaseSmsUpdateMineTemplate(data: Omix) {
 }
 
 /**当前登录客户查询已通过审核的短信模板，供发送页选择。**/
-export function httpBaseSmsSelectMineTemplate(data: Omix) {
+export function httpBaseSmsSelectMineTemplate() {
     return request({
         url: '/api/sms/template/mine/select',
-        method: 'POST',
-        data
+        method: 'POST'
     })
 }
 
@@ -162,11 +160,10 @@ export function httpBaseSmsResolveMineFile(data: Omix) {
 }
 
 /**当前登录客户查询号码文件，供发送页区分可用和未完成。POST /api/sms/file/mine/select**/
-export function httpBaseSmsSelectMineFile(data: Omix = {}) {
+export function httpBaseSmsSelectMineFile() {
     return request({
         url: '/api/sms/file/mine/select',
-        method: 'POST',
-        data
+        method: 'POST'
     })
 }
 
