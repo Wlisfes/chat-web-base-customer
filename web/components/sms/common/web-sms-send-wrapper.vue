@@ -41,14 +41,23 @@ export default defineComponent({
         return () => (
             <common-base-element is-white is-border class="web-sms-send-wrapper min-h-360 b-rd-6 overflow-hidden">
                 <form-base-column class="h-full" required path="appKeyId" v-slots={{ label: fetchHeadComponent }}>
-                    {['customize'].includes(formState.value.contentType) ? (
-                        <common-tinymce-editor
-                            disabled={props.state.loading}
-                            placeholder="请输入模板内容"
-                            v-model:textContent={formState.value.textContent}
-                            v-model:htmlContent={formState.value.htmlContent}
-                        ></common-tinymce-editor>
-                    ) : null}
+                    <common-base-element class="flex flex-col flex-1 overflow-hidden">
+                        {['customize'].includes(formState.value.contentType) ? (
+                            <common-tinymce-editor
+                                class="p-16 overflow-hidden"
+                                min-height={240}
+                                disabled={props.state.loading}
+                                placeholder="请输入模板内容"
+                                v-model:textContent={formState.value.textContent}
+                                v-model:htmlContent={formState.value.htmlContent}
+                            ></common-tinymce-editor>
+                        ) : (
+                            <web-sms-send-template
+                                template-options={props.templateOptions}
+                                v-model:formState={formState.value}
+                            ></web-sms-send-template>
+                        )}
+                    </common-base-element>
 
                     {/* {['template'].includes(formState.value.contentType) && (
                         <div class="web-sms-send-template flex flex-col flex-1 p-inline-16 p-bs-16 gap-y-10 overflow-hidden">
