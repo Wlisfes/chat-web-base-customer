@@ -1,13 +1,17 @@
 <script lang="tsx">
 import { defineComponent } from 'vue'
+import { useFormService, useSelectService, useChunkService } from '@/hooks'
 import { SendAltFilled, Settings, Timer, Lightning } from '@vicons/carbon'
-import { useFormService, useSelectService } from '@/hooks'
 import { moment } from '@/utils'
 import * as Service from '@/api'
 
 export default defineComponent({
     name: 'WebSmsSender',
     setup() {
+        /**短信枚举**/
+        const { chunkOptions } = useChunkService(() => Service.httpBaseSmsAppEnums(), {
+            immediate: true
+        })
         /**应用账号**/
         const appOptions = useSelectService(() => Service.httpBaseSmsSelectMineApp(), {
             immediate: true
@@ -22,6 +26,8 @@ export default defineComponent({
         })
         const { formState, formRef, state, setState, setForm, fetchReste, fetchValidater } = useFormService({
             formState: {
+                /**任务类型：手动输入-manual、上传文件-upload、号码文件-folder**/
+                tsakType: '',
                 /**应用ID**/
                 appId: undefined,
                 /**应用主键ID**/
@@ -33,7 +39,7 @@ export default defineComponent({
                 /**手动输入号码**/
                 fileContent: undefined,
                 /**号码文件ID列表**/
-                fileKeys: ['o8eeDwfyKpDF8Fp1', 'Ko6A9i9dUUL7dehC', '4d49b8dc-d8f3-4dcb-9dce-d413217146d7'],
+                fileKeys: [],
                 /**短信类型：自定义短信-customize、模板短信-template**/
                 contentType: 'customize',
                 /**text内容**/
@@ -45,7 +51,7 @@ export default defineComponent({
                 /**发送模式：立即发送-immediate、定时发送-awaiting**/
                 planType: 'immediate',
                 /**时区**/
-                timeZone: '',
+                timeZone: '8',
                 /**发送时间**/
                 planTime: undefined
             }
@@ -61,7 +67,12 @@ export default defineComponent({
 
         return () => (
             <web-sms-send-container class="flex flex-col overflow-hidden">
-                <common-base-header is-white title="创建任务" class="p-inline-20 p-block-16 gap-x-16"></common-base-header>
+                <common-base-header is-white title="创建任务" class="p-inline-20 p-block-16 gap-x-16">
+                    <form-base-chunk-segment v-model:value={formState.value.type}>
+                        <n-tab name="common">常规短信</n-tab>
+                        <n-tab name="marketing">营销短信</n-tab>
+                    </form-base-chunk-segment>
+                </common-base-header>
                 <common-base-wrapper>
                     <common-base-element is-white is-border class="send-wrapper flex flex-1 p-16 gap-16 overflow-hidden">
                         <form-base-container

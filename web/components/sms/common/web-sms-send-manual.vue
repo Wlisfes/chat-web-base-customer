@@ -43,7 +43,7 @@ export default defineComponent({
                     v-model:value={formState.value.fileContent}
                     placeholder="请输入接收号码，多个接收号码使用英文逗号或者换行隔开"
                 ></form-base-input>
-                <n-text depth="3" class="text-12 line-height-14 p-bs-6 select-none">
+                <n-text depth="3" class="text-12 line-height-14 p-bs-10 select-none">
                     共 {numberSummary.value.valid} 个号码准备就绪
                     {numberSummary.value.invalid > 0 ? `，${numberSummary.value.invalid} 个无效` : ''}
                     {numberSummary.value.duplicate > 0 ? `，${numberSummary.value.duplicate} 个重复` : ''}

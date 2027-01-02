@@ -82,7 +82,7 @@ export default defineComponent({
                         </div>
                     </common-base-scrollbar>
                     {summary.value.fileCount > 0 && (
-                        <n-text depth="3" class="text-12 line-height-14 p-bs-6 select-none p-inline-16">
+                        <n-text depth="3" class="text-12 line-height-14 p-bs-10 select-none p-inline-16">
                             已选 {summary.value.fileCount} 个号码文件，共 {summary.value.valid} 个号码准备就绪
                             {summary.value.invalid > 0 ? `，${summary.value.invalid} 个无效` : ''}
                             {summary.value.duplicate > 0 ? `，${summary.value.duplicate} 个重复` : ''}
