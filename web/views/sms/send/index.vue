@@ -73,17 +73,12 @@ export default defineComponent({
                             require-mark-placement="left"
                         >
                             <web-sms-send-sider v-model:formState={formState.value} app-options={appOptions}></web-sms-send-sider>
-                            <div class="flex flex-col flex-1 gap-6 overflow-hidden">
-                                <div class="send-wrapper grid-cols-2 flex-1 gap-6 overflow-hidden">
-                                    <web-sms-send-receive
-                                        v-model:formState={formState.value}
-                                        file-options={fileOptions.dataSource.value}
-                                    ></web-sms-send-receive>
-                                    <web-sms-send-wrapper v-model:formState={formState.value}></web-sms-send-wrapper>
-                                </div>
-                                <common-base-element is-white is-border class="h-240">
-                                    3
-                                </common-base-element>
+                            <div class="send-wrapper grid-cols-2 flex-1 gap-6 overflow-hidden">
+                                <web-sms-send-receive
+                                    v-model:formState={formState.value}
+                                    file-options={fileOptions.dataSource.value}
+                                ></web-sms-send-receive>
+                                <web-sms-send-wrapper v-model:formState={formState.value}></web-sms-send-wrapper>
                             </div>
                         </form-base-container>
                         <common-base-element class="check-wrapper w-300 p-0">预览</common-base-element>
