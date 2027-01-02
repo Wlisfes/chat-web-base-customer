@@ -7,6 +7,8 @@ export default defineComponent({
     name: 'CommonTinymceEditorConfiger',
     emits: ['-insert'],
     props: {
+        /**是否显示插入变量按钮**/
+        showInsert: { type: Boolean, default: false },
         /**编辑器默认内容**/
         htmlContent: { type: String, default: '' },
         /**编辑器纯文本内容**/
@@ -55,24 +57,28 @@ export default defineComponent({
 
         return () => (
             <div class="common-tinymce-editor-configer font-mono flex justify-between p-inline-5 select-none">
-                <div class="flex flex-1 items-center gap-x-6">
-                    <common-base-button secondary class="h-20!" type="primary" size="tiny" icon="nest-issues-book">
-                        插入变量:
-                    </common-base-button>
-                    {state.items.map(text => (
-                        <common-base-button
-                            class="h-20!"
-                            size="tiny"
-                            type="info"
-                            dashed
-                            strong
-                            disabled={usedItems.value.has(text)}
-                            onClick={() => fetchClick(text)}
-                        >
-                            {`{${text}}`}
+                {props.showInsert ? (
+                    <div class="flex flex-1 items-center gap-x-6">
+                        <common-base-button secondary class="h-20!" type="primary" size="tiny" icon="nest-issues-book">
+                            插入变量:
                         </common-base-button>
-                    ))}
-                </div>
+                        {state.items.map(text => (
+                            <common-base-button
+                                class="h-20!"
+                                size="tiny"
+                                type="info"
+                                dashed
+                                strong
+                                disabled={usedItems.value.has(text)}
+                                onClick={() => fetchClick(text)}
+                            >
+                                {`{${text}}`}
+                            </common-base-button>
+                        ))}
+                    </div>
+                ) : (
+                    <div class="flex-1"></div>
+                )}
                 <div class="flex items-center gap-x-6 text-12 line-height-20">
                     <div class="flex items-center overflow-hidden">
                         <n-text strong depth={1} type="primary">

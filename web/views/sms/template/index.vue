@@ -17,8 +17,6 @@ export default defineComponent({
                 formState: {
                     /**模糊搜索关键词**/
                     vague: undefined,
-                    /**短信应用**/
-                    appKeyId: undefined,
                     /**模板类型**/
                     type: undefined,
                     /**审核状态**/
@@ -77,10 +75,10 @@ export default defineComponent({
                             添加模板
                         </common-base-button>
                     </common-database-search-function>
-                    <common-database-search-column prop="vague" label="模板ID">
+                    <common-database-search-column prop="vague" label="模板名称">
                         <form-base-input
                             clearable
-                            placeholder="请输入模板名称/模板ID"
+                            placeholder="请输入模板名称"
                             v-model:value={formState.value.vague}
                             on-submit={fetchRefresh}
                         ></form-base-input>
@@ -129,19 +127,6 @@ export default defineComponent({
                                                     value={item.type}
                                                     items={chunkOptions.value.typeOptions}
                                                 ></common-base-chunk>
-                                            </div>
-                                            <div class="flex flex-col gap-y-10 p-inline-14 p-be-14 overflow-hidden">
-                                                <div class="grid-columns-2 gap-x-10">
-                                                    <common-base-columns-wrapper label-class="w-60 m-ie-10" label="应用名称">
-                                                        <n-ellipsis tooltip={false}>{item.appKeyIdOptions?.appName ?? '-'}</n-ellipsis>
-                                                    </common-base-columns-wrapper>
-                                                    <common-base-columns-wrapper label-class="w-60 m-ie-10" label="应用ID">
-                                                        <n-ellipsis tooltip={false}>{item.appKeyIdOptions?.appId ?? '-'}</n-ellipsis>
-                                                    </common-base-columns-wrapper>
-                                                </div>
-                                                <common-base-columns-wrapper label-class="w-60 m-ie-10" label="模板ID">
-                                                    <n-ellipsis tooltip={false}>{item.templateId ?? '-'}</n-ellipsis>
-                                                </common-base-columns-wrapper>
                                             </div>
                                             <common-tinymce-wash-render
                                                 content={item.htmlContent}

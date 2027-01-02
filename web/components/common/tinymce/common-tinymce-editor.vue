@@ -50,7 +50,9 @@ export default defineComponent({
         /**编辑器纯文本内容**/
         textContent: { type: String, default: '' },
         /**初始化时是否触发change事件**/
-        initChange: { type: Boolean, default: false }
+        initChange: { type: Boolean, default: false },
+        /**是否显示插入变量按钮**/
+        showInsert: { type: Boolean, default: false }
     },
     setup(props, { emit }) {
         const textarea = ref<HTMLTextAreaElement>()
@@ -271,6 +273,7 @@ export default defineComponent({
                     )}
                     <common-tinymce-editor-configer
                         class="p-block-5 overflow-hidden"
+                        show-insert={props.showInsert}
                         on-insert={fetchInsertContent}
                         html-content={htmlContent.value}
                         text-content={textContent.value}
