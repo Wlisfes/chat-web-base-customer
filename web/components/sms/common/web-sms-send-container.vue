@@ -17,12 +17,12 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-@container (max-width: 1680px) {
+@container (max-width: 1480px) {
     :deep(.inset-wrapper) .send-wrapper {
         grid-template-columns: repeat(1, minmax(0px, 1fr));
     }
 }
-@container (max-width: 1280px) {
+@container (max-width: 1080px) {
     :deep(.inset-wrapper) .check-wrapper {
         display: none;
     }

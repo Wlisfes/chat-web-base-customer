@@ -17,7 +17,7 @@ export default defineComponent({
         const { formState } = useVModels(props, emit)
 
         return () => (
-            <common-base-element is-white is-border class="w-300 p-16 b-rd-6 overflow-hidden">
+            <common-base-element is-white is-border class="w-280 p-16 b-rd-6 overflow-hidden">
                 <web-sms-send-header class="p-be-16" component={<Settings />}>
                     基础配置
                 </web-sms-send-header>
@@ -41,14 +41,9 @@ export default defineComponent({
                         v-model:value={formState.value.taskName}
                     ></form-base-input>
                 </form-base-column>
-                <form-base-column
-                    required
-                    label="发送时间"
-                    path="planType"
-                    //rule={{ required: true, trigger: 'blur', message: '请输入任务名称' }}
-                >
+                <form-base-column required label="发送时间">
                     <div class="flex flex-col flex-1 gap-10 overflow-hidden">
-                        <form-base-chunk-segment class="max-w-286" tab-class="line-height-26" v-model:value={formState.value.planType}>
+                        <form-base-chunk-segment tab-class="line-height-26" v-model:value={formState.value.planType}>
                             <n-tab name="immediate">
                                 <common-base-icon size={18} component={<Lightning />} />
                                 <span class="p-is-5">立即发送</span>
