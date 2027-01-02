@@ -1,13 +1,13 @@
 <script lang="tsx">
-import { computed, defineComponent, PropType } from 'vue'
-import { Settings, Timer, Lightning } from '@vicons/carbon'
+import { defineComponent, PropType } from 'vue'
 import { useVModels } from '@vueuse/core'
-import { moment } from '@/utils'
 
 export default defineComponent({
     name: 'WebSmsSendWrapper',
     emits: ['update:formState'],
     props: {
+        /**设置表单方法**/
+        setForm: { type: Function as PropType<Function>, required: true },
         /**表单通用对象**/
         state: { type: Object as PropType<Omix>, default: () => ({}) },
         /**表单对象**/
@@ -17,10 +17,6 @@ export default defineComponent({
     },
     setup(props, { emit }) {
         const { formState } = useVModels(props, emit)
-        /**已选模板**/
-        const activeTemplate = computed(() => {
-            return props.templateOptions.find((item: Omix) => item.templateId === formState.value.templateId)
-        })
 
         function fetchHeadComponent() {
             return (
@@ -44,7 +40,8 @@ export default defineComponent({
                     <common-base-element class="flex flex-col flex-1 overflow-hidden">
                         {['customize'].includes(formState.value.contentType) ? (
                             <common-tinymce-editor
-                                class="p-16 overflow-hidden"
+                                class="p-16"
+                                show-insert
                                 min-height={240}
                                 disabled={props.state.loading}
                                 placeholder="请输入模板内容"
@@ -53,36 +50,12 @@ export default defineComponent({
                             ></common-tinymce-editor>
                         ) : (
                             <web-sms-send-template
+                                set-form={props.setForm}
                                 template-options={props.templateOptions}
                                 v-model:formState={formState.value}
                             ></web-sms-send-template>
                         )}
                     </common-base-element>
-
-                    {/* {['template'].includes(formState.value.contentType) && (
-                        <div class="web-sms-send-template flex flex-col flex-1 p-inline-16 p-bs-16 gap-y-10 overflow-hidden">
-                            <form-base-select
-                                clearable
-                                filterable
-                                value-field="templateId"
-                                label-field="templateName"
-                                placeholder="请选择短信模板"
-                                options={props.templateOptions}
-                                v-model:value={formState.value.templateId}
-                            ></form-base-select>
-                            {activeTemplate.value && (
-                                <div
-                                    class="flex flex-col gap-y-8 p-12 b-rd-6 overflow-hidden"
-                                    style="background-color: var(--common-body-bg-color)"
-                                >
-                                    <n-text depth="3" class="text-12 select-none">
-                                        模板ID：{activeTemplate.value.templateId}
-                                    </n-text>
-                                    <n-text class="text-14 whitespace-pre-wrap break-all">{activeTemplate.value.content}</n-text>
-                                </div>
-                            )}
-                        </div>
-                    )} */}
                 </form-base-column>
             </common-base-element>
         )

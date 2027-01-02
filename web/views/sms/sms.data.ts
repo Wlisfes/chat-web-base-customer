@@ -21,7 +21,6 @@ export interface SmsApp {
 export interface SmsTemplate {
     keyId: number
     name: string
-    templateId: string
     type: SmsTemplateType
     audit: SmsAuditStatus
     content: string
@@ -150,7 +149,6 @@ function createState() {
             {
                 keyId: 1,
                 name: '登录动态验证码',
-                templateId: 'SMS_20261001',
                 type: 'otp',
                 audit: 'passed',
                 content: '【云信安全】您的登录验证码为 ${code}，5分钟内有效，请勿泄露给他人。',
@@ -159,7 +157,6 @@ function createState() {
             {
                 keyId: 2,
                 name: '订单支付成功确认',
-                templateId: 'SMS_20261042',
                 type: 'notify',
                 audit: 'passed',
                 content: '【云信电商】尊敬的 ${name}，您的订单 ${order_no} 已支付成功，我们将尽快为您安排发货。',
@@ -168,7 +165,6 @@ function createState() {
             {
                 keyId: 3,
                 name: '会员专享满减券通知',
-                templateId: 'SMS_20261108',
                 type: 'market',
                 audit: 'passed',
                 content: '【云信优选】${name}，会员专享满减券已到账，请在 ${expire} 前使用。',
@@ -177,7 +173,6 @@ function createState() {
             {
                 keyId: 4,
                 name: '异地登录安全提醒',
-                templateId: 'SMS_20260915',
                 type: 'notify',
                 audit: 'pending',
                 content: '【云信安全】您的账号于 ${time} 在 ${city} 登录，如非本人操作请立即修改密码。',
@@ -186,7 +181,6 @@ function createState() {
             {
                 keyId: 5,
                 name: '周年庆限时秒杀预告',
-                templateId: 'SMS_20261119',
                 type: 'market',
                 audit: 'rejected',
                 content: '【云信优选】周年庆秒杀即将开始，点击 ${url} 领取优惠。',
@@ -195,7 +189,6 @@ function createState() {
             {
                 keyId: 6,
                 name: '包裹派送中提醒',
-                templateId: 'SMS_20260821',
                 type: 'notify',
                 audit: 'passed',
                 content: '【云信速运】您的包裹 ${waybill} 正在派送，预计 ${eta} 送达。',

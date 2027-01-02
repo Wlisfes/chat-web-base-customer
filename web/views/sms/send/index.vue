@@ -40,7 +40,7 @@ export default defineComponent({
                 textContent: undefined,
                 /**html内容**/
                 htmlContent: undefined,
-                /**模板ID**/
+                /**模板主键**/
                 templateId: undefined,
                 /**发送模式：立即发送-immediate、定时发送-awaiting**/
                 planType: 'immediate',
@@ -80,6 +80,7 @@ export default defineComponent({
                                     file-options={fileOptions.dataSource.value}
                                 ></web-sms-send-receive>
                                 <web-sms-send-wrapper
+                                    set-form={setForm}
                                     v-model:formState={formState.value}
                                     template-options={templateOptions.dataSource.value}
                                 ></web-sms-send-wrapper>
