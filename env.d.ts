@@ -7,6 +7,7 @@ declare interface Window {
     __cssrContext?: Record<string, { els: HTMLStyleElement[] }>
     $dialog: import('naive-ui').DialogApi
     $notification: import('naive-ui').NotificationApi
+    tinymce?: import('tinymce').TinyMCE
 }
 
 declare interface EnvOptions {

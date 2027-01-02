@@ -5,12 +5,33 @@ import { useVModels } from '@vueuse/core'
 import { useThemeVars } from 'naive-ui'
 import { useState } from '@/hooks'
 import { isEmpty } from '@/utils'
-import tinymce, { Editor } from 'tinymce/tinymce'
-import 'tinymce/themes/silver'
-import 'tinymce/icons/default'
-import 'tinymce/models/dom'
-import 'tinymce/plugins/autoresize'
+import type { Editor, TinyMCE } from 'tinymce'
 import 'tinymce/skins/ui/oxide/skin.min.css'
+
+let tinymceModule: Promise<TinyMCE> | null = null
+
+/**主题、模型、图标和插件只在浏览器里加载，避免 SSR 执行 tinymce。**/
+async function loadTinymce() {
+    if (typeof window === 'undefined') {
+        return Promise.reject(new Error('tinymce 仅在浏览器环境初始化'))
+    }
+    try {
+        return (tinymceModule ||= import('tinymce/tinymce').then(async module => {
+            const tinymce = (module.default ?? module) as TinyMCE
+            window.tinymce = tinymce
+            await Promise.all([
+                import('tinymce/themes/silver'),
+                import('tinymce/icons/default'),
+                import('tinymce/models/dom'),
+                import('tinymce/plugins/autoresize')
+            ])
+            return tinymce
+        }))
+    } catch (error) {
+        tinymceModule = null
+        throw error
+    }
+}
 
 export default defineComponent({
     name: 'CommonTinymceEditor',
@@ -69,6 +90,7 @@ export default defineComponent({
         }))
 
         onMounted(async () => {
+            if (typeof window === 'undefined') return
             return await fetchCreateTinymce().then(async ([vm]) => {
                 await setState({ loading: false })
                 await fetchWriteContent(htmlContent.value)
@@ -118,6 +140,7 @@ export default defineComponent({
 
         /**主题、模型、图标和插件已随模块打包，禁止再按页面路径请求静态资源。**/
         async function fetchCreateTinymce() {
+            const tinymce = await loadTinymce()
             return tinymce.init({
                 target: textarea.value,
                 license_key: 'gpl',

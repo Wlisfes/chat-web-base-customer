@@ -35,7 +35,7 @@ export default defineComponent({
                 /**号码文件ID列表**/
                 fileKeys: ['o8eeDwfyKpDF8Fp1', 'Ko6A9i9dUUL7dehC', '4d49b8dc-d8f3-4dcb-9dce-d413217146d7'],
                 /**短信类型：自定义短信-customize、模板短信-template**/
-                contentType: 'template',
+                contentType: 'customize',
                 /**text内容**/
                 textContent: undefined,
                 /**html内容**/
